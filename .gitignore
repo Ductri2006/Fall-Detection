@@ -1,4 +1,5 @@
 .superpowers/
+.worktrees/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -8,4 +9,3 @@ coverage/
 *.iml
 .idea/
 .vscode/
-
