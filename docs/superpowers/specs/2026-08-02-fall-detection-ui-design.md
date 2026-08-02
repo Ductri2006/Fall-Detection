@@ -44,6 +44,7 @@ The highest-risk workflow is an active alert. The app must distinguish a new pen
 - Red is reserved for an active incident or escalation, never for normal navigation or ordinary offline state.
 - No blinking, infinite pulsing, confetti, or decorative motion that competes with an alert.
 - The Home alert banner has two content states: pending and needsHelp.
+- The Home camera health summary must name every offline camera and its zone (for example, '1 camera mất kết nối — Cầu thang'), not only show a count. High-risk zones must remain visible in this summary.
 - Offline cameras show explicit 'Mất kết nối' text and a gray status marker; they never show a green success check.
 - confidence is secondary information. Area, time and next action have visual priority.
 
@@ -73,6 +74,13 @@ lib/
 Use flutter_riverpod without code generation. Widgets read domain models and derived providers; they do not parse JSON or call Dio.
 
 Initial runtime packages are flutter_riverpod, go_router, intl and url_launcher. Do not add Dio, WebSocket, Firebase, local-notification or MJPEG packages until their implementations are in scope.
+
+The canonical event stream is exposed by EventController/repository. Screens consume derived providers rather than accumulating view logic in the controller:
+
+- activeEventsProvider: active needsHelp events first, then pending events by recency.
+- eventHistoryProvider: filtered, resolved and active history rows for the History screen.
+- eventByIdProvider: one event by route ID for Detail and Live View.
+- pendingEventForCameraProvider: the newest pending event for a camera when Home opens Live View.
 
 ### Navigation
 
@@ -286,7 +294,7 @@ When the event is needsHelp, replace the cards with the active escalation status
 
 Provide area and time filters. Each list item shows snapshot, zone, exact/relative time and a status badge:
 
-- pending: Đang chờ kiểm tra, amber surface/ink.
+- pending: Đang chờ kiểm tra, amber surface/ink in the History list. This is intentional: Home uses red for a pending active-alert banner because the user must notice it immediately, while History uses amber to distinguish an unresolved queue item from an escalated needsHelp incident. The semantic label and icon remain the same in both contexts.
 - needsHelp: Cần trợ giúp, red surface/ink.
 - confirmedSafe: Đã xác nhận an toàn, green surface/ink.
 - falseAlarm: Báo giả, gray surface/ink.
