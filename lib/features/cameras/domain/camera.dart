@@ -1,7 +1,7 @@
 enum CameraStatus { online, offline }
 
 class Camera {
-  const Camera({
+  Camera({
     required this.cameraId,
     required this.name,
     required this.zoneId,
@@ -9,8 +9,8 @@ class Camera {
     required this.isRestrictedZone,
     required this.status,
     this.lastSnapshotAssetPath,
-    this.lastSnapshotAt,
-  });
+    DateTime? lastSnapshotAt,
+  }) : lastSnapshotAt = lastSnapshotAt?.toUtc();
 
   final String cameraId;
   final String name;

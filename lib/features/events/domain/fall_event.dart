@@ -2,24 +2,24 @@ enum FallEventStatus { pending, confirmedSafe, needsHelp, falseAlarm }
 
 extension FallEventStatusLabel on FallEventStatus {
   String get label => switch (this) {
-        FallEventStatus.pending => 'Đang chờ kiểm tra',
-        FallEventStatus.confirmedSafe => 'Đã xác nhận an toàn',
-        FallEventStatus.needsHelp => 'Cần trợ giúp',
-        FallEventStatus.falseAlarm => 'Báo giả',
-      };
+    FallEventStatus.pending => 'Đang chờ kiểm tra',
+    FallEventStatus.confirmedSafe => 'Đã xác nhận an toàn',
+    FallEventStatus.needsHelp => 'Cần trợ giúp',
+    FallEventStatus.falseAlarm => 'Báo giả',
+  };
 }
 
 class FallEvent {
-  const FallEvent({
+  FallEvent({
     required this.eventId,
     required this.cameraId,
     required this.zoneName,
-    required this.timestamp,
+    required DateTime timestamp,
     required this.confidence,
     required this.verified,
     required this.snapshotAssetPath,
     required this.status,
-  });
+  }) : timestamp = timestamp.toUtc();
 
   final String eventId;
   final String cameraId;
@@ -31,13 +31,13 @@ class FallEvent {
   final FallEventStatus status;
 
   FallEvent copyWith({FallEventStatus? status}) => FallEvent(
-        eventId: eventId,
-        cameraId: cameraId,
-        zoneName: zoneName,
-        timestamp: timestamp,
-        confidence: confidence,
-        verified: verified,
-        snapshotAssetPath: snapshotAssetPath,
-        status: status ?? this.status,
-      );
+    eventId: eventId,
+    cameraId: cameraId,
+    zoneName: zoneName,
+    timestamp: timestamp,
+    confidence: confidence,
+    verified: verified,
+    snapshotAssetPath: snapshotAssetPath,
+    status: status ?? this.status,
+  );
 }
