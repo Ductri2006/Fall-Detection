@@ -31,7 +31,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           backgroundColor: AppColors.primaryAction,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(

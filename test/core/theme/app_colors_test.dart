@@ -51,6 +51,10 @@ void main() {
 
   test('status accents meet non-text contrast on surfaces', () {
     expect(
+      _contrast(AppColors.redAccent, AppColors.redSurfacePending),
+      greaterThanOrEqualTo(3),
+    );
+    expect(
       _contrast(AppColors.redAccent, AppColors.redSurfaceHelp),
       greaterThanOrEqualTo(3),
     );
