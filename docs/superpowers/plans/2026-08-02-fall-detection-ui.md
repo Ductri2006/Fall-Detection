@@ -670,7 +670,7 @@ class MockCameraRepository implements CameraRepository {
 
 - [ ] **Step 3: Implement linked household mock**
 
-Create lib/features/household/data/mock_household_repository.dart with default linked state true, current user user_current, and two callable family members. Use broadcast StreamControllers and emit a new immutable list after each preference update.
+Create lib/features/household/data/mock_household_repository.dart with default linked state true, current user user_current, and two callable family members. linked = true is intentional so the demo/smoke run opens directly on Home. Link Household remains fully covered by its own widget tests and can be reached after mock logout or a repository override. Use broadcast StreamControllers and emit a new immutable list after each preference update.
 
 - [ ] **Step 4: Wire repository providers**
 
@@ -1251,6 +1251,7 @@ Assert:
 - all three cards are full-width and at least 48dp high.
 - tapping Cần trợ giúp only opens the sheet.
 - dismissing the sheet makes no repository call.
+- after dismissing the sheet without selecting a contact, all three Decision Cards are still visible and Cần trợ giúp can open the sheet again.
 - selecting user_minh first commits needsHelp + contactSelected, then opens the dialer.
 - selecting 115 uses the identical path with contactTarget 115.
 - a second contact while needsHelp does not append markedNeedsHelp.
@@ -1390,6 +1391,10 @@ git commit -m "feat: build household linking and settings"
 - Modify: lib/app/router/app_router.dart
 - Modify: lib/app/app.dart
 - Create: integration_test/alert_flow_test.dart
+- Create: test/goldens/warm_guardian_golden_test.dart
+- Create: test/goldens/home_pending_320x568.png
+- Create: test/goldens/home_needs_help_390x844.png
+- Create: test/goldens/home_tablet_800x1280.png
 - Create: BAO_CAO_UI.md
 - Modify tests as required only to correct integration wiring
 
@@ -1401,7 +1406,7 @@ Verify app_router.dart points to final Home, Camera List, Live View, Event Histo
 
 integration_test/alert_flow_test.dart must:
 
-1. launch with linked mock household.
+1. launch with linked mock household. linked = true is the intentional demo default; Link Household is exercised separately by link_household_screen_test.dart.
 2. find pending Home banner.
 3. tap Kiểm tra ngay.
 4. verify Live View and Decision Cards.
@@ -1426,7 +1431,27 @@ In the same test file:
 10. tap Đã hỗ trợ xong — người thân an toàn.
 11. verify no Undo snackbar and History shows confirmedSafe.
 
-- [ ] **Step 4: Run accessibility and responsive matrix**
+- [ ] **Step 4: Add real golden regressions and run the responsive matrix**
+
+Create test/goldens/warm_guardian_golden_test.dart using matchesGoldenFile. Fix TargetPlatform.android, devicePixelRatio 1.0, disable debug shadows and pump the Home screen with deterministic clocks/data. Capture:
+
+~~~dart
+await expectLater(
+  find.byType(HomeScreen),
+  matchesGoldenFile('home_pending_320x568.png'),
+);
+~~~
+
+Repeat with exact files home_needs_help_390x844.png and home_tablet_800x1280.png. Generate and review baselines with:
+
+~~~powershell
+flutter test --update-goldens test/goldens/warm_guardian_golden_test.dart
+flutter test test/goldens/warm_guardian_golden_test.dart
+~~~
+
+Expected: three PNG baselines are committed and the second command passes without regenerating them. These goldens cover visual regression; widget tests remain responsible for semantics and behavior.
+
+Then run widget tests at:
 
 Run widget tests at:
 
