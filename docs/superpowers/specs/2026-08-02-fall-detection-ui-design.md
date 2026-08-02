@@ -268,7 +268,7 @@ Order content by urgency:
 
 1. Household app bar and notification badge.
 2. Active alert banner, when the newest event is pending or needsHelp.
-3. Camera health summary ('3/4 camera hoạt động', '1 camera mất kết nối').
+3. Camera health summary ('3/4 camera hoạt động', '1 camera mất kết nối — Cầu thang').
 4. Two-column camera grid when width/text scale permits; collapse to one column on narrow screens or large text scale.
 5. Link to all cameras and the four-tab bottom navigation.
 
@@ -304,6 +304,8 @@ The false-alarm rate is computed from resolved events only: falseAlarm / (falseA
 ### Event Detail
 
 Show snapshot with timestamp, zone, verification state and confidence as secondary information. Reuse the same status/action language as Live View. Display a compact audit trail so a user can see who classified the event and which contacts were selected.
+
+The pending badge in Event Detail uses amber surface/ink, matching History because Detail is a review/reference context rather than an urgent Home banner. needsHelp remains red, confirmedSafe remains green and falseAlarm remains gray.
 
 ### Settings
 
