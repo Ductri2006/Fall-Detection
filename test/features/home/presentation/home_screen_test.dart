@@ -1,5 +1,6 @@
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
+import 'package:fall_detection_app/features/cameras/domain/camera.dart';
 import 'package:fall_detection_app/features/cameras/presentation/widgets/camera_card.dart';
 import 'package:fall_detection_app/features/events/data/mock_event_repository.dart';
 import 'package:fall_detection_app/features/events/presentation/widgets/active_alert_banner.dart';
@@ -168,5 +169,85 @@ void main() {
         expect(_lastNavigatedPath, '/cameras');
       },
     );
+
+    testWidgets(
+      'health summary joins multiple offline camera zone names with commas',
+      (tester) async {
+        final mockRepo = FakeMultipleOfflineCameraRepository();
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(mockRepo),
+            eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+            householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              home: const HomeScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('3/5 camera hoạt động'), findsOneWidget);
+        expect(
+          find.text('2 camera mất kết nối — Phòng tắm, Cầu thang'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }
+
+class FakeMultipleOfflineCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() async* {
+    yield [
+      Camera(
+        cameraId: 'cam_01',
+        name: 'Camera phòng ngủ',
+        zoneId: 'zone_bedroom',
+        zoneName: 'Phòng ngủ',
+        isRestrictedZone: true,
+        status: CameraStatus.online,
+      ),
+      Camera(
+        cameraId: 'cam_02',
+        name: 'Camera phòng tắm',
+        zoneId: 'zone_bathroom',
+        zoneName: 'Phòng tắm',
+        isRestrictedZone: true,
+        status: CameraStatus.offline,
+      ),
+      Camera(
+        cameraId: 'cam_03',
+        name: 'Camera cầu thang',
+        zoneId: 'zone_stairs',
+        zoneName: 'Cầu thang',
+        isRestrictedZone: true,
+        status: CameraStatus.offline,
+      ),
+      Camera(
+        cameraId: 'cam_04',
+        name: 'Camera phòng khách',
+        zoneId: 'zone_living',
+        zoneName: 'Phòng khách',
+        isRestrictedZone: false,
+        status: CameraStatus.online,
+      ),
+      Camera(
+        cameraId: 'cam_05',
+        name: 'Camera hành lang',
+        zoneId: 'zone_hall',
+        zoneName: 'Hành lang',
+        isRestrictedZone: false,
+        status: CameraStatus.online,
+      ),
+    ];
+  }
+}
+
