@@ -72,6 +72,49 @@ void main() {
       expect(find.text('Danh sách liên hệ khẩn cấp'), findsOneWidget);
     });
 
+    testWidgets('dismissing emergency sheet without contact selection leaves 3 cards visible and re-openable', (tester) async {
+      final mockRepo = MockEventRepository();
+      final container = ProviderContainer(
+        overrides: [
+          eventRepositoryProvider.overrideWithValue(mockRepo),
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final event = await mockRepo.getEventById('evt_001');
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: DecisionCards(event: event!),
+            ),
+          ),
+        ),
+      );
+
+      // 1. Tap Cần trợ giúp to open sheet
+      await tester.tap(find.text('Cần trợ giúp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Danh sách liên hệ khẩn cấp'), findsOneWidget);
+
+      // 2. Dismiss sheet by barrier tap
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // 3. Verify all 3 cards are STILL visible
+      expect(find.text('Cần trợ giúp'), findsOneWidget);
+      expect(find.text('Người thân an toàn'), findsOneWidget);
+      expect(find.text('Đây là báo giả'), findsOneWidget);
+
+      // 4. Tap Cần trợ giúp AGAIN to verify it can re-open the sheet
+      await tester.tap(find.text('Cần trợ giúp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Danh sách liên hệ khẩn cấp'), findsOneWidget);
+    });
+
     testWidgets('tapping Người thân an toàn calls confirmSafeFromPending and displays 3.5s Undo snackbar', (tester) async {
       final mockRepo = MockEventRepository();
       final fakeDialer = FakeDialerAdapter();

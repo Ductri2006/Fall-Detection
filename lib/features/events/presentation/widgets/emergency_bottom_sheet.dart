@@ -10,10 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class EmergencyBottomSheet extends ConsumerWidget {
   const EmergencyBottomSheet({
     required this.onContactSelected,
+    this.currentUserId = 'user_current',
     super.key,
   });
 
   final Future<void> Function(String target, String phoneNumber) onContactSelected;
+  final String currentUserId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,7 +122,8 @@ class EmergencyBottomSheet extends ConsumerWidget {
               value: membersAsync,
               builder: (members) {
                 final eligibleMembers = members
-                    .where((m) => m.canReceiveEmergencyCalls)
+                    .where((m) =>
+                        m.canReceiveEmergencyCalls && m.userId != currentUserId)
                     .toList();
 
                 if (eligibleMembers.isEmpty) {

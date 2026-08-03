@@ -94,6 +94,7 @@ class _PendingDecisionCards extends ConsumerWidget {
       ),
       builder: (modalContext) {
         return EmergencyBottomSheet(
+          currentUserId: actorId,
           onContactSelected: (target, phoneNumber) async {
             final controller = ref.read(eventControllerProvider.notifier);
             if (event.status == FallEventStatus.pending) {
@@ -218,6 +219,7 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
       ),
       builder: (modalContext) {
         return EmergencyBottomSheet(
+          currentUserId: actorId,
           onContactSelected: (target, phoneNumber) async {
             final controller = ref.read(eventControllerProvider.notifier);
             // Subsequent contact attempt on needsHelp

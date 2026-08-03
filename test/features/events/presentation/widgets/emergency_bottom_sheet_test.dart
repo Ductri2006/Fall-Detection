@@ -40,6 +40,9 @@ void main() {
       // Members with canReceiveEmergencyCalls == true in MockHouseholdRepository
       expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
       expect(find.text('Trần Thu Hà'), findsOneWidget);
+
+      // Current user (Nguyễn Đức Trí) must be excluded from emergency list
+      expect(find.text('Nguyễn Đức Trí'), findsNothing);
     });
 
     testWidgets('tapping 115 calls onContactSelected and opens dialer with 115', (tester) async {
