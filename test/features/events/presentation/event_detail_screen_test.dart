@@ -2,6 +2,8 @@ import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
 import 'package:fall_detection_app/features/cameras/domain/camera.dart';
 import 'package:fall_detection_app/features/events/data/mock_event_repository.dart';
+import 'package:fall_detection_app/features/events/domain/fall_event.dart';
+import 'package:fall_detection_app/features/events/domain/fall_event_action.dart';
 import 'package:fall_detection_app/features/events/presentation/event_detail_screen.dart';
 import 'package:fall_detection_app/features/events/presentation/widgets/status_badge.dart';
 import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
@@ -69,6 +71,35 @@ void main() {
       expect(find.textContaining('Đã chọn liên hệ'), findsOneWidget);
     });
 
+    testWidgets('audit trail maps target IDs to real display names and distinguishes multiple contact attempts without mixing', (tester) async {
+      final mockRepo = FakeMultiContactEventRepository();
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(FakeSyncCameraRepository()),
+          eventRepositoryProvider.overrideWithValue(mockRepo),
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildDetailApp(eventId: 'evt_multi_contact', container: container));
+      await tester.pumpAndSettle();
+
+      // 1. Verify real display name mapping instead of raw IDs
+      // 'user_minh_anh' maps to 'Nguyễn Minh Anh'
+      expect(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'), findsOneWidget);
+      expect(find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'), findsOneWidget);
+      expect(find.text('Chưa liên lạc được với Nguyễn Minh Anh'), findsOneWidget);
+
+      // '115' maps to 'Cấp cứu 115'
+      expect(find.text('Đã chọn liên hệ: Cấp cứu 115'), findsOneWidget);
+      expect(find.text('Đã mở ứng dụng gọi điện cho Cấp cứu 115'), findsOneWidget);
+      expect(find.text('Đã liên lạc thành công với Cấp cứu 115'), findsOneWidget);
+
+      // Raw IDs should NOT be exposed on the UI
+      expect(find.textContaining('user_minh_anh'), findsNothing);
+    });
+
     testWidgets('shows empty state for non-existent event', (tester) async {
       final container = ProviderContainer(
         overrides: [
@@ -85,6 +116,106 @@ void main() {
       expect(find.text('Không tìm thấy sự kiện'), findsOneWidget);
     });
   });
+}
+
+class FakeMultiContactEventRepository extends MockEventRepository {
+  final _event = FallEvent(
+    eventId: 'evt_multi_contact',
+    cameraId: 'cam_02',
+    zoneName: 'Phòng tắm',
+    timestamp: DateTime(2026, 8, 2, 14, 30),
+    confidence: 0.95,
+    verified: true,
+    snapshotAssetPath: 'assets/mock/bathroom.png',
+    status: FallEventStatus.confirmedSafe,
+  );
+
+  final List<FallEventAction> _actions = [
+    FallEventAction(
+      actionId: 'action_001',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.markedNeedsHelp,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 30, 5),
+    ),
+    FallEventAction(
+      actionId: 'action_002',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.contactSelected,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 30, 10),
+      contactTarget: 'user_minh_anh',
+    ),
+    FallEventAction(
+      actionId: 'action_003',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.dialerOpened,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 30, 12),
+      contactTarget: 'user_minh_anh',
+    ),
+    FallEventAction(
+      actionId: 'action_004',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.contactOutcomeRecorded,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 31, 0),
+      contactTarget: 'user_minh_anh',
+      contactOutcome: ContactOutcome.notReached,
+    ),
+    FallEventAction(
+      actionId: 'action_005',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.contactSelected,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 31, 20),
+      contactTarget: '115',
+    ),
+    FallEventAction(
+      actionId: 'action_006',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.dialerOpened,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 31, 22),
+      contactTarget: '115',
+    ),
+    FallEventAction(
+      actionId: 'action_007',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.contactOutcomeRecorded,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 32, 0),
+      contactTarget: '115',
+      contactOutcome: ContactOutcome.reached,
+    ),
+    FallEventAction(
+      actionId: 'action_008',
+      eventId: 'evt_multi_contact',
+      type: FallEventActionType.confirmedSafe,
+      actorId: 'user_current',
+      timestamp: DateTime(2026, 8, 2, 14, 32, 30),
+    ),
+  ];
+
+  @override
+  Stream<List<FallEvent>> watchEvents() async* {
+    yield [_event];
+  }
+
+  Stream<FallEvent?> watchEventById(String eventId) async* {
+    if (eventId == 'evt_multi_contact') yield _event;
+  }
+
+  @override
+  Future<FallEvent?> getEventById(String eventId) async {
+    if (eventId == 'evt_multi_contact') return _event;
+    return null;
+  }
+
+  @override
+  Stream<List<FallEventAction>> watchActions(String eventId) async* {
+    if (eventId == 'evt_multi_contact') yield _actions;
+  }
 }
 
 class FakeSyncCameraRepository extends MockCameraRepository {
