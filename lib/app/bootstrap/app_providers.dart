@@ -1,3 +1,4 @@
+import 'package:fall_detection_app/core/platform/dialer_adapter.dart';
 import 'package:fall_detection_app/features/cameras/data/camera_repository.dart';
 import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
 import 'package:fall_detection_app/features/events/data/event_repository.dart';
@@ -18,4 +19,8 @@ final householdRepositoryProvider = Provider<HouseholdRepository>((ref) {
 
 final eventRepositoryProvider = Provider<EventRepository>(
   (ref) => MockEventRepository(),
+);
+
+final dialerAdapterProvider = Provider<DialerAdapter>(
+  (ref) => const UrlLauncherDialerAdapter(),
 );

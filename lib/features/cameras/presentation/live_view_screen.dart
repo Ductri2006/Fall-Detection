@@ -8,6 +8,7 @@ import 'package:fall_detection_app/features/cameras/domain/camera.dart';
 import 'package:fall_detection_app/features/events/application/event_providers.dart';
 import 'package:fall_detection_app/features/events/domain/fall_event.dart';
 import 'package:fall_detection_app/features/events/presentation/widgets/active_alert_banner.dart';
+import 'package:fall_detection_app/features/events/presentation/widgets/decision_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -124,29 +125,17 @@ class LiveViewScreen extends ConsumerWidget {
 
                 const SizedBox(height: AppSpacing.x2),
 
-                // 4. Reserved action region for Decision Cards (Task 11)
+                // 4. Action region for Decision Cards
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
-                  child: Container(
+                  child: SizedBox(
                     key: const Key('decision_cards_region'),
                     width: double.infinity,
-                    padding: const EdgeInsets.all(AppSpacing.x2),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.cardRadius),
-                      border: Border.all(color: AppColors.graySurface),
-                    ),
-                    child: const Column(
-                      children: [
-                        Text(
-                          'Khu vực thao tác xử lý sự kiện',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                    child: _buildDecisionSection(
+                      context: context,
+                      ref: ref,
+                      cameraId: camera.cameraId,
+                      eventAsync: eventAsync,
                     ),
                   ),
                 ),
@@ -156,6 +145,50 @@ class LiveViewScreen extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildDecisionSection({
+    required BuildContext context,
+    required WidgetRef ref,
+    required String cameraId,
+    required AsyncValue<FallEvent?> eventAsync,
+  }) {
+    // 1. If explicit eventId passed and event loaded, use it
+    final explicitEvent = eventAsync.value;
+    if (explicitEvent != null) {
+      return DecisionCards(event: explicitEvent);
+    }
+
+    // 2. Otherwise check if there is a pending event for this camera
+    final pendingForCam = ref.watch(pendingEventForCameraProvider(cameraId)).value;
+    if (pendingForCam != null) {
+      return DecisionCards(event: pendingForCam);
+    }
+
+    // 3. Normal camera view without active events
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.x2),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.graySurface),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.shield_outlined, color: AppColors.primaryTeal),
+          SizedBox(width: AppSpacing.x1),
+          Expanded(
+            child: Text(
+              'Hệ thống đang giám sát trực tiếp. Không có cảnh báo té ngã cần xử lý.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

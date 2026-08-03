@@ -88,12 +88,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('has reserved action region for Decision Cards', (tester) async {
-      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_01'));
+    testWidgets('renders DecisionCards when camera has pending event', (tester) async {
+      await tester.pumpWidget(
+        _buildLiveViewApp(cameraId: 'cam_02', eventId: 'evt_001'),
+      );
       await tester.pumpAndSettle();
 
-      // Reserved action region container key or placeholder exists
       expect(find.byKey(const Key('decision_cards_region')), findsOneWidget);
+      expect(find.text('Cần trợ giúp'), findsOneWidget);
+      expect(find.text('Người thân an toàn'), findsOneWidget);
+      expect(find.text('Đây là báo giả'), findsOneWidget);
     });
   });
 }
