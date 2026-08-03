@@ -104,6 +104,20 @@ void main() {
       expect(find.text('Thử lại'), findsOneWidget);
     });
 
+    testWidgets('shows loading state while cameras are loading', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(FakeLoadingCameraRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildTestApp(container: container));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
     testWidgets('tapping camera card navigates to Live View', (tester) async {
       await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
@@ -127,5 +141,13 @@ class FakeErrorCameraRepository extends MockCameraRepository {
   @override
   Stream<List<Camera>> watchCameras() async* {
     yield* Stream.error(Exception('Connection failure'));
+  }
+}
+
+class FakeLoadingCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() {
+    // Return a stream that never emits so it stays in loading state
+    return const Stream.empty();
   }
 }

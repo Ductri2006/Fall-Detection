@@ -1,5 +1,6 @@
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
+import 'package:fall_detection_app/features/cameras/domain/camera.dart';
 import 'package:fall_detection_app/features/cameras/presentation/live_view_screen.dart';
 import 'package:fall_detection_app/features/events/data/mock_event_repository.dart';
 import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
@@ -67,6 +68,26 @@ void main() {
       expect(find.text('Không tìm thấy camera'), findsOneWidget);
     });
 
+    testWidgets('connecting state renders progress indicator with stable layout without overflow', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(FakeLoadingCameraRepository()),
+          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        _buildLiveViewApp(cameraId: 'cam_01', container: container),
+      );
+      await tester.pump();
+
+      // Assert progress indicator is rendered without layout overflow
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('has reserved action region for Decision Cards', (tester) async {
       await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_01'));
       await tester.pumpAndSettle();
@@ -75,4 +96,11 @@ void main() {
       expect(find.byKey(const Key('decision_cards_region')), findsOneWidget);
     });
   });
+}
+
+class FakeLoadingCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() {
+    return const Stream.empty();
+  }
 }
