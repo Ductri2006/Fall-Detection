@@ -332,7 +332,7 @@ Show family members, invite action, per-zone notification switches, Telegram con
 ## 10. Accessibility and responsive behavior
 
 - Test text scale at 1.0, 1.3 and 2.0.
-- Support widths from 320dp phones through tablets. Use one camera column below 360dp or when large text requires it; use 2-4 columns at wider breakpoints.
+- Support widths from 320dp phones through tablets. Use one camera column when available content width is below 400dp (screenWidth < 432dp with 16dp margins) or when text scale > 1.5 requires it; use 2 columns at wider breakpoints.
 - Give every status icon, dot, badge, snapshot and icon button a semantic label.
 - Use text + icon + color for all state badges.
 - Keep focus on a bottom-sheet heading when it opens; return focus to the updated status card after a mutation.
