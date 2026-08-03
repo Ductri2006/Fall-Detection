@@ -1,0 +1,131 @@
+import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
+import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
+import 'package:fall_detection_app/features/cameras/domain/camera.dart';
+import 'package:fall_detection_app/features/cameras/presentation/camera_list_screen.dart';
+import 'package:fall_detection_app/features/cameras/presentation/widgets/camera_card.dart';
+import 'package:fall_detection_app/features/events/data/mock_event_repository.dart';
+import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+String? _lastNavigatedPath;
+
+Widget _buildTestApp({ProviderContainer? container}) {
+  final cont = container ??
+      ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
+          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+
+  final router = GoRouter(
+    initialLocation: '/cameras',
+    routes: [
+      GoRoute(
+        path: '/cameras',
+        builder: (context, state) => const CameraListScreen(),
+      ),
+      GoRoute(
+        path: '/cameras/:id/live',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          _lastNavigatedPath = '/cameras/$id/live';
+          return Scaffold(body: Text('Live View $id'));
+        },
+      ),
+    ],
+  );
+
+  return UncontrolledProviderScope(
+    container: cont,
+    child: MaterialApp.router(routerConfig: router),
+  );
+}
+
+void main() {
+  setUp(() {
+    _lastNavigatedPath = null;
+  });
+
+  group('CameraListScreen', () {
+    testWidgets('displays camera cards when data is loaded', (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Danh sách camera'), findsOneWidget);
+      expect(find.byType(CameraCard), findsWidgets);
+      expect(find.text('Camera phòng ngủ'), findsOneWidget);
+      expect(find.text('Camera cầu thang'), findsOneWidget);
+    });
+
+    testWidgets('shows restricted zone badge and explicit offline copy', (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      // Restricted zone badge on cam_01 (Phòng ngủ)
+      expect(find.text('Khu vực nguy hiểm'), findsWidgets);
+
+      // Explicit offline copy on cam_03 (Cầu thang)
+      expect(find.text('Mất kết nối'), findsOneWidget);
+      expect(find.text('Kiểm tra nguồn điện'), findsOneWidget);
+    });
+
+    testWidgets('shows empty state when camera list is empty', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(FakeEmptyCameraRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildTestApp(container: container));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa có camera nào'), findsOneWidget);
+      expect(find.textContaining('kỹ thuật'), findsOneWidget);
+    });
+
+    testWidgets('shows error state with retry button on repository error', (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(FakeErrorCameraRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildTestApp(container: container));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Không thể tải dữ liệu'), findsOneWidget);
+      expect(find.text('Thử lại'), findsOneWidget);
+    });
+
+    testWidgets('tapping camera card navigates to Live View', (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Camera phòng ngủ'));
+      await tester.pumpAndSettle();
+
+      expect(_lastNavigatedPath, '/cameras/cam_01/live');
+    });
+  });
+}
+
+class FakeEmptyCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() async* {
+    yield [];
+  }
+}
+
+class FakeErrorCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() async* {
+    yield* Stream.error(Exception('Connection failure'));
+  }
+}

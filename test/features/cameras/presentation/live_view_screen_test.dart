@@ -1,0 +1,78 @@
+import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
+import 'package:fall_detection_app/features/cameras/data/mock_camera_repository.dart';
+import 'package:fall_detection_app/features/cameras/presentation/live_view_screen.dart';
+import 'package:fall_detection_app/features/events/data/mock_event_repository.dart';
+import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _buildLiveViewApp({
+  required String cameraId,
+  String? eventId,
+  ProviderContainer? container,
+}) {
+  final cont = container ??
+      ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
+          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+
+  return UncontrolledProviderScope(
+    container: cont,
+    child: MaterialApp(
+      home: LiveViewScreen(cameraId: cameraId, eventId: eventId),
+    ),
+  );
+}
+
+void main() {
+  group('LiveViewScreen base states', () {
+    testWidgets('connected online camera shows Đang trực tiếp', (tester) async {
+      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_01'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Camera phòng ngủ'), findsOneWidget);
+      expect(find.text('Đang trực tiếp'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('offline camera shows Mất kết nối, latest snapshot time and Thử lại', (tester) async {
+      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_03'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Camera cầu thang'), findsOneWidget);
+      expect(find.text('Mất kết nối'), findsWidgets);
+      expect(find.text('Thử lại'), findsOneWidget);
+      expect(find.textContaining('Snapshot gần nhất:'), findsOneWidget);
+    });
+
+    testWidgets('active event displays alert strip at top', (tester) async {
+      await tester.pumpWidget(
+        _buildLiveViewApp(cameraId: 'cam_03', eventId: 'evt_003'),
+      );
+      await tester.pumpAndSettle();
+
+      // evt_003 is needsHelp at Cầu thang
+      expect(find.textContaining('Đang cần hỗ trợ'), findsOneWidget);
+    });
+
+    testWidgets('unknown camera shows not-found state', (tester) async {
+      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_unknown'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Không tìm thấy camera'), findsOneWidget);
+    });
+
+    testWidgets('has reserved action region for Decision Cards', (tester) async {
+      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_01'));
+      await tester.pumpAndSettle();
+
+      // Reserved action region container key or placeholder exists
+      expect(find.byKey(const Key('decision_cards_region')), findsOneWidget);
+    });
+  });
+}

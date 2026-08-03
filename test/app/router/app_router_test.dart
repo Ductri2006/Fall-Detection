@@ -87,7 +87,7 @@ void main() {
     router.go('/cameras/cam_02/live?eventId=evt_001');
     await tester.pumpAndSettle();
 
-    expect(find.text('Live View cam_02'), findsOneWidget);
+    expect(find.text('Camera phòng tắm'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 
     // Test detail route
