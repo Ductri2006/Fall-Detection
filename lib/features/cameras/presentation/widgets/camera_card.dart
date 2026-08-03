@@ -55,6 +55,7 @@ class CameraCard extends StatelessWidget {
                           ),
                         ),
                         child: Semantics(
+                          container: true,
                           label: 'Khu vực nguy hiểm',
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
