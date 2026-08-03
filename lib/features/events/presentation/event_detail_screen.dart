@@ -8,6 +8,7 @@ import 'package:fall_detection_app/features/events/application/event_providers.d
 import 'package:fall_detection_app/features/events/domain/fall_event.dart';
 import 'package:fall_detection_app/features/events/domain/fall_event_action.dart';
 import 'package:fall_detection_app/features/events/presentation/widgets/status_badge.dart';
+import 'package:fall_detection_app/features/household/application/household_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -202,14 +203,30 @@ class EventDetailScreen extends ConsumerWidget {
   }
 }
 
-class _AuditActionTile extends StatelessWidget {
+class _AuditActionTile extends ConsumerWidget {
   const _AuditActionTile({required this.action});
 
   final FallEventAction action;
 
+  String _resolveTargetName(WidgetRef ref, String? target) {
+    if (target == null || target.trim().isEmpty) return '';
+    if (target == '115') return 'Cấp cứu 115';
+
+    final membersAsync = ref.watch(householdMembersProvider);
+    final members = membersAsync.value ?? [];
+
+    for (final member in members) {
+      if (member.userId == target || member.phoneNumber == target) {
+        return member.name;
+      }
+    }
+    return target;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final timeFormat = DateFormat('HH:mm:ss - dd/MM/yyyy');
+    final targetName = _resolveTargetName(ref, action.contactTarget);
 
     IconData iconData;
     Color iconColor;
@@ -223,18 +240,18 @@ class _AuditActionTile extends StatelessWidget {
       case FallEventActionType.contactSelected:
         iconData = Icons.phone_forwarded_rounded;
         iconColor = AppColors.amberAccent;
-        description = 'Đã chọn liên hệ: ${action.contactTarget ?? ''}';
+        description = 'Đã chọn liên hệ: $targetName';
       case FallEventActionType.dialerOpened:
         iconData = Icons.dialpad_rounded;
         iconColor = AppColors.primaryTeal;
-        description = 'Mở ứng dụng điện thoại: ${action.contactTarget ?? ''}';
+        description = 'Đã mở ứng dụng gọi điện cho $targetName';
       case FallEventActionType.contactOutcomeRecorded:
         final reached = action.contactOutcome == ContactOutcome.reached;
         iconData = reached ? Icons.phone_callback : Icons.phone_missed;
         iconColor = reached ? AppColors.greenAccent : AppColors.redAccent;
         description = reached
-            ? 'Kết quả liên hệ: Đã liên lạc thành công'
-            : 'Kết quả liên hệ: Chưa liên lạc được';
+            ? 'Đã liên lạc thành công với $targetName'
+            : 'Chưa liên lạc được với $targetName';
       case FallEventActionType.confirmedSafe:
         iconData = Icons.check_circle_rounded;
         iconColor = AppColors.greenAccent;
