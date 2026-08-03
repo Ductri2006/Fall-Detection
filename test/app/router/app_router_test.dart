@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Cài đặt'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Settings Stub'), findsOneWidget);
+    expect(find.text('Thành viên hộ gia đình'), findsOneWidget);
   });
 
   testWidgets('/cameras/:id/live and /events/:id DO NOT render NavigationBar', (
@@ -123,7 +123,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Liên kết hộ gia đình'), findsOneWidget);
-    expect(find.text('Link Household Stub'), findsOneWidget);
+    expect(find.text('Warm Guardian'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 }

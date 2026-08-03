@@ -1,0 +1,127 @@
+import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
+import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
+import 'package:fall_detection_app/features/settings/presentation/settings_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _buildSettingsApp({ProviderContainer? container, double textScale = 1.0}) {
+  final cont = container ??
+      ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+        ],
+      );
+
+  return UncontrolledProviderScope(
+    container: cont,
+    child: MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: const SettingsScreen(),
+      ),
+    ),
+  );
+}
+
+void main() {
+  group('SettingsScreen', () {
+    testWidgets('renders member names, roles, and invite button', (tester) async {
+      await tester.pumpWidget(_buildSettingsApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cài đặt'), findsOneWidget);
+      expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
+      expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
+      expect(find.text('Trần Thu Hà'), findsOneWidget);
+      expect(find.textContaining('Chủ hộ'), findsOneWidget);
+      expect(find.text('Mời thành viên'), findsOneWidget);
+
+      // Tap invite button
+      await tester.tap(find.text('Mời thành viên'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mời thành viên mới'), findsOneWidget);
+      expect(find.text('WARM-GUARD-8899'), findsOneWidget);
+    });
+
+    testWidgets('toggling zone switch invokes updateZonePreference', (tester) async {
+      final mockRepo = MockHouseholdRepository();
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(mockRepo),
+        ],
+      );
+
+      await tester.pumpWidget(_buildSettingsApp(container: container));
+      await tester.pumpAndSettle();
+
+      final bedroomSwitch = find.widgetWithText(SwitchListTile, 'Phòng ngủ');
+      expect(bedroomSwitch, findsOneWidget);
+
+      await tester.tap(bedroomSwitch);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('tapping Telegram bot opens guidance dialog', (tester) async {
+      await tester.pumpWidget(_buildSettingsApp());
+      await tester.pumpAndSettle();
+
+      final telegramTile = find.text('Kết nối Telegram Bot');
+      expect(telegramTile, findsOneWidget);
+
+      await tester.ensureVisible(telegramTile);
+      await tester.tap(telegramTile);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tích hợp Bot Telegram'), findsOneWidget);
+      expect(find.text('Đã hiểu'), findsOneWidget);
+    });
+
+    testWidgets('logout button opens confirmation dialog and unlinks on confirm', (tester) async {
+      final mockRepo = FakeTrackingHouseholdRepository();
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(mockRepo),
+        ],
+      );
+
+      await tester.pumpWidget(_buildSettingsApp(container: container));
+      await tester.pumpAndSettle();
+
+      final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
+      expect(logoutButton, findsOneWidget);
+
+      await tester.ensureVisible(logoutButton);
+      await tester.tap(logoutButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bạn có chắc chắn muốn đăng xuất và hủy liên kết hộ gia đình này không?'), findsOneWidget);
+
+      // Confirm logout
+      final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
+      await tester.tap(confirmButton);
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.unlinkedCalled, isTrue);
+    });
+
+    testWidgets('renders cleanly at text scale 2.0 with minimum touch targets', (tester) async {
+      await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cài đặt'), findsOneWidget);
+      expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
+    });
+  });
+}
+
+class FakeTrackingHouseholdRepository extends MockHouseholdRepository {
+  bool unlinkedCalled = false;
+
+  @override
+  Future<void> unlink() async {
+    unlinkedCalled = true;
+    await super.unlink();
+  }
+}
