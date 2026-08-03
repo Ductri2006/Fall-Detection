@@ -1,5 +1,6 @@
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/features/events/domain/fall_event.dart';
+import 'package:fall_detection_app/features/events/domain/fall_event_action.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final eventsProvider = StreamProvider<List<FallEvent>>(
@@ -107,4 +108,9 @@ final eventHistoryProvider = Provider<AsyncValue<List<FallEvent>>>((ref) {
       return true;
     }).toList();
   });
+});
+
+final eventActionsProvider =
+    StreamProvider.family<List<FallEventAction>, String>((ref, eventId) {
+  return ref.watch(eventRepositoryProvider).watchActions(eventId);
 });

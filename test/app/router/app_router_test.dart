@@ -94,7 +94,7 @@ void main() {
     router.go('/events/evt_001');
     await tester.pumpAndSettle();
 
-    expect(find.text('Chi tiết sự kiện evt_001'), findsOneWidget);
+    expect(find.text('Phòng tắm'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
