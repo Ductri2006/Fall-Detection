@@ -49,58 +49,67 @@ class ActiveAlertBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.x2),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                    color: AppColors.redAccent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.warning_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.x2),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.redInk,
-                          height: 1.3,
-                        ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final showButton = constraints.maxWidth > 340;
+                return Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        color: AppColors.redAccent,
+                        shape: BoxShape.circle,
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Nhấn để xem trực tiếp camera và xử lý',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.redInk,
-                          height: 1.3,
+                      child: const Icon(
+                        Icons.warning_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.x2),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.redInk,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Nhấn để xem trực tiếp camera và xử lý',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.redInk,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (showButton) ...[
+                      const SizedBox(width: AppSpacing.x1),
+                      FilledButton(
+                        onPressed: onPressed,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.redAccent,
+                          foregroundColor: Colors.white,
+                          minimumSize:
+                              const Size(0, AppSpacing.minTouchTarget),
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 14),
                         ),
+                        child: Text(actionLabel),
                       ),
                     ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.x1),
-                FilledButton(
-                  onPressed: onPressed,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.redAccent,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(0, AppSpacing.minTouchTarget),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  child: Text(actionLabel),
-                ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         ),

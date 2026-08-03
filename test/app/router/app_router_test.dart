@@ -40,8 +40,13 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Trang chủ'), findsWidgets);
 
-    // Tap Camera tab
-    await tester.tap(find.text('Camera'));
+    // Tap Camera tab (use descendant finder to target NavigationBar only)
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Camera'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Danh sách camera'), findsOneWidget);
