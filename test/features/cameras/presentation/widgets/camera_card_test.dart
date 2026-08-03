@@ -57,7 +57,7 @@ void main() {
       expect(find.text('Mất kết nối'), findsOneWidget);
       expect(find.text('Kiểm tra nguồn điện'), findsOneWidget);
 
-      // Verify status dot is grayMuted, never greenAccent
+      // Verify status dot is grayAccent, never greenAccent
       final dot = tester.widget<Container>(
         find.descendant(
           of: find.byType(CameraCard),
@@ -70,7 +70,7 @@ void main() {
         ),
       );
       final dotDecoration = dot.decoration as BoxDecoration;
-      expect(dotDecoration.color, AppColors.grayMuted);
+      expect(dotDecoration.color, AppColors.grayAccent);
       expect(dotDecoration.color, isNot(AppColors.greenAccent));
     },
   );

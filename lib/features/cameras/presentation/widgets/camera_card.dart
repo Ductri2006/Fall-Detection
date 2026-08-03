@@ -142,7 +142,7 @@ class CameraCard extends StatelessWidget {
       height: 10,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isOnline ? AppColors.greenAccent : AppColors.grayMuted,
+        color: isOnline ? AppColors.greenAccent : AppColors.grayAccent,
       ),
     );
   }
