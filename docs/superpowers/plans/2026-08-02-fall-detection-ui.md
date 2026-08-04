@@ -1308,17 +1308,17 @@ git commit -m "feat: add alert classification and emergency contact flow"
 - Create: test/features/events/presentation/event_history_screen_test.dart
 - Create: test/features/events/presentation/event_detail_screen_test.dart
 
-- [ ] **Step 1: Write History tests**
+- [x] **Step 1: Write History tests**
 
 Assert filter chips, zone/time filtering, all four status labels, pending amber badge, needsHelp red badge, resolved empty state and false-alarm-rate formula.
 
 Test zero resolved events displays Chưa đủ dữ liệu.
 
-- [ ] **Step 2: Implement Event History**
+- [x] **Step 2: Implement Event History**
 
 Use eventHistoryFilterProvider and eventHistoryProvider. EventListItem shows SnapshotFallback, zone, relative + absolute time, status badge and latest audit summary. Do not mutate source events inside the screen.
 
-- [ ] **Step 3: Write Detail tests**
+- [x] **Step 3: Write Detail tests**
 
 Assert:
 
@@ -1329,11 +1329,11 @@ Assert:
 - Xem lại camera routes to the camera ID.
 - missing event renders a not-found state.
 
-- [ ] **Step 4: Implement Event Detail**
+- [x] **Step 4: Implement Event Detail**
 
 Reuse StatusBadge with reviewContext true. Format Vietnamese dates using intl. Render actions in chronological order with specific Vietnamese labels; do not expose enum names.
 
-- [ ] **Step 5: Run event screen tests and commit**
+- [x] **Step 5: Run event screen tests and commit**
 
 Run:
 
@@ -1343,6 +1343,7 @@ flutter analyze
 git add lib/features/events/presentation test/features/events/presentation
 git commit -m "feat: build event history and detail screens"
 ~~~
+
 
 ### Task 13: Implement Link Household and Settings
 
@@ -1430,6 +1431,10 @@ In the same test file:
 9. report Đã liên hệ được.
 10. tap Đã hỗ trợ xong — người thân an toàn.
 11. verify no Undo snackbar and History shows confirmedSafe.
+
+> [!NOTE]
+> **QA Note for Task 14:** Test audit trail hiện tại xác nhận từng dòng nội dung tồn tại nhưng chưa xác nhận thứ tự hiển thị đúng theo thời gian (chronological order). Bổ sung assertion kiểm tra vị trí/thứ tự hiển thị tương đối của các phần tử audit trail (ví dụ: dùng `tester.getTopLeft` hoặc danh sách thứ tự phần tử) trước khi hoàn thành dự án.
+
 
 - [ ] **Step 4: Add real golden regressions and run the responsive matrix**
 
