@@ -85,6 +85,7 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear),
+                        tooltip: 'Xóa tìm kiếm',
                         onPressed: () {
                           setState(() {
                             _searchController.clear();

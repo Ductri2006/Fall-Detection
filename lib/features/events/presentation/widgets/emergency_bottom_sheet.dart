@@ -98,8 +98,8 @@ class EmergencyBottomSheet extends ConsumerWidget {
                   trailing: const Icon(Icons.phone, color: AppColors.redAccent),
                   onTap: () async {
                     Navigator.of(context).pop();
-                    await onContactSelected('115', '115');
                     await dialer.openDialer('115');
+                    await onContactSelected('115', '115');
                   },
                 ),
               ),
@@ -190,11 +190,11 @@ class EmergencyBottomSheet extends ConsumerWidget {
                           ),
                           onTap: () async {
                             Navigator.of(context).pop();
+                            await dialer.openDialer(member.phoneNumber);
                             await onContactSelected(
                               member.userId,
                               member.phoneNumber,
                             );
-                            await dialer.openDialer(member.phoneNumber);
                           },
                         ),
                       );

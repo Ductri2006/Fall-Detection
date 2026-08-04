@@ -131,25 +131,37 @@ void main() {
         // 4. Verify fake launcher receives member phone number
         expect(fakeLauncher.launchedUrl, equals('tel:+84912345678'));
 
-        // 5. Verify needsHelp becomes active and card updates
+        // 5. Report "Chưa liên hệ được" in outcome dialog
+        final notReachedButton = find.text('Chưa liên hệ được');
+        expect(notReachedButton, findsOneWidget);
+        await tester.tap(notReachedButton);
+        await tester.pumpAndSettle();
+
+        // 6. Verify needsHelp becomes active and card updates
         final activeEvent = await eventRepo.getEventById('evt_001');
         expect(activeEvent?.status, equals(FallEventStatus.needsHelp));
         expect(find.text('Đang xử lý khẩn cấp'), findsOneWidget);
 
-        // 6. Reopen sheet via "Gọi lại cho người thân / 115"
+        // 7. Reopen sheet via "Gọi lại cho người thân / 115"
         await tester.tap(find.text('Gọi lại cho người thân / 115'));
         await tester.pumpAndSettle();
 
-        // 7. Select 115
+        // 8. Select 115
         final e115Option = find.textContaining('Gọi cấp cứu 115');
         expect(e115Option, findsOneWidget);
         await tester.tap(e115Option);
         await tester.pumpAndSettle();
 
-        // 8. Verify fake launcher receives 115
+        // 9. Verify fake launcher receives 115
         expect(fakeLauncher.launchedUrl, equals('tel:115'));
 
-        // 9. Tap "Đã hỗ trợ xong — người thân an toàn"
+        // 10. Report "Đã liên hệ được" in outcome dialog
+        final reachedButton = find.text('Đã liên hệ được');
+        expect(reachedButton, findsOneWidget);
+        await tester.tap(reachedButton);
+        await tester.pumpAndSettle();
+
+        // 11. Tap "Đã hỗ trợ xong — người thân an toàn"
         final completeHelpButton = find.text(
           'Đã hỗ trợ xong — người thân an toàn',
         );

@@ -2,9 +2,57 @@ import 'package:fall_detection_app/core/theme/app_colors.dart';
 import 'package:fall_detection_app/core/theme/app_spacing.dart';
 import 'package:fall_detection_app/features/events/application/event_controller.dart';
 import 'package:fall_detection_app/features/events/domain/fall_event.dart';
+import 'package:fall_detection_app/features/events/domain/fall_event_action.dart';
 import 'package:fall_detection_app/features/events/presentation/widgets/emergency_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+Future<void> _showContactOutcomeDialog(
+  BuildContext context,
+  EventController controller,
+  String eventId,
+  String actorId,
+  String target,
+) async {
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Kết quả liên hệ'),
+      content: const Text(
+        'Bạn có liên lạc thành công với người thân / dịch vụ cấp cứu không?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            Navigator.of(dialogContext).pop();
+            await controller.recordContactOutcome(
+              eventId,
+              actorId,
+              target,
+              ContactOutcome.notReached,
+            );
+          },
+          child: const Text('Chưa liên hệ được'),
+        ),
+        FilledButton(
+          onPressed: () async {
+            Navigator.of(dialogContext).pop();
+            await controller.recordContactOutcome(
+              eventId,
+              actorId,
+              target,
+              ContactOutcome.reached,
+            );
+          },
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primaryAction,
+          ),
+          child: const Text('Đã liên hệ được'),
+        ),
+      ],
+    ),
+  );
+}
 
 class DecisionCards extends ConsumerWidget {
   const DecisionCards({
@@ -107,6 +155,15 @@ class _PendingDecisionCards extends ConsumerWidget {
             } else {
               // Subsequent contact attempts
               await controller.recordContactSelected(
+                event.eventId,
+                actorId,
+                target,
+              );
+            }
+            if (context.mounted) {
+              await _showContactOutcomeDialog(
+                context,
+                controller,
                 event.eventId,
                 actorId,
                 target,
@@ -228,6 +285,15 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
               actorId,
               target,
             );
+            if (context.mounted) {
+              await _showContactOutcomeDialog(
+                context,
+                controller,
+                event.eventId,
+                actorId,
+                target,
+              );
+            }
           },
         );
       },
@@ -352,53 +418,58 @@ class _DecisionCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      color: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        side: BorderSide(color: borderColor, width: 1.5),
-      ),
-      child: InkWell(
-        onTap: isEnabled ? onTap : null,
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.x2),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: iconBackgroundColor,
-                  shape: BoxShape.circle,
+    return Semantics(
+      button: true,
+      enabled: isEnabled,
+      label: '$title. $subtitle',
+      child: Card(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          side: BorderSide(color: borderColor, width: 1.5),
+        ),
+        child: InkWell(
+          onTap: isEnabled ? onTap : null,
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.x2),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: iconBackgroundColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 22),
                 ),
-                child: Icon(icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: AppSpacing.x2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: textColor,
+                const SizedBox(width: AppSpacing.x2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: textColor,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(fontSize: 12, color: textColor),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(fontSize: 12, color: textColor),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.x1),
-              Icon(Icons.chevron_right_rounded, color: textColor),
-            ],
+                const SizedBox(width: AppSpacing.x1),
+                Icon(Icons.chevron_right_rounded, color: textColor),
+              ],
+            ),
           ),
         ),
       ),
