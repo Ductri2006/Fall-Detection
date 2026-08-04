@@ -131,6 +131,7 @@ class _PendingDecisionCards extends ConsumerWidget {
   final bool isBusy;
 
   void _showEmergencyBottomSheet(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(eventControllerProvider.notifier);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -143,8 +144,10 @@ class _PendingDecisionCards extends ConsumerWidget {
       builder: (modalContext) {
         return EmergencyBottomSheet(
           currentUserId: actorId,
+          onDialerOpened: (target, phoneNumber) async {
+            await controller.recordDialerOpened(event.eventId, actorId, target);
+          },
           onContactSelected: (target, phoneNumber) async {
-            final controller = ref.read(eventControllerProvider.notifier);
             if (event.status == FallEventStatus.pending) {
               // First contact tap: atomic pending -> needsHelp mutation
               await controller.markNeedsHelpAndSelectContact(
@@ -265,6 +268,7 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
   final bool isBusy;
 
   void _reopenEmergencySheet(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(eventControllerProvider.notifier);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -277,8 +281,10 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
       builder: (modalContext) {
         return EmergencyBottomSheet(
           currentUserId: actorId,
+          onDialerOpened: (target, phoneNumber) async {
+            await controller.recordDialerOpened(event.eventId, actorId, target);
+          },
           onContactSelected: (target, phoneNumber) async {
-            final controller = ref.read(eventControllerProvider.notifier);
             // Subsequent contact attempt on needsHelp
             await controller.recordContactSelected(
               event.eventId,

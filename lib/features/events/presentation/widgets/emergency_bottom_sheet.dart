@@ -10,12 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class EmergencyBottomSheet extends ConsumerWidget {
   const EmergencyBottomSheet({
     required this.onContactSelected,
+    this.onDialerOpened,
     this.currentUserId = 'user_current',
     super.key,
   });
 
   final Future<void> Function(String target, String phoneNumber)
   onContactSelected;
+  final Future<void> Function(String target, String phoneNumber)?
+  onDialerOpened;
   final String currentUserId;
 
   @override
@@ -98,7 +101,10 @@ class EmergencyBottomSheet extends ConsumerWidget {
                   trailing: const Icon(Icons.phone, color: AppColors.redAccent),
                   onTap: () async {
                     Navigator.of(context).pop();
-                    await dialer.openDialer('115');
+                    final opened = await dialer.openDialer('115');
+                    if (opened) {
+                      await onDialerOpened?.call('115', '115');
+                    }
                     await onContactSelected('115', '115');
                   },
                 ),
@@ -190,7 +196,15 @@ class EmergencyBottomSheet extends ConsumerWidget {
                           ),
                           onTap: () async {
                             Navigator.of(context).pop();
-                            await dialer.openDialer(member.phoneNumber);
+                            final opened = await dialer.openDialer(
+                              member.phoneNumber,
+                            );
+                            if (opened) {
+                              await onDialerOpened?.call(
+                                member.userId,
+                                member.phoneNumber,
+                              );
+                            }
                             await onContactSelected(
                               member.userId,
                               member.phoneNumber,
