@@ -145,3 +145,18 @@ flutter run
 3. **FCM (Firebase Cloud Messaging)**: Tích hợp thông báo đẩy nền khi ứng dụng đang đóng hoặc chạy ẩn.
 4. **MJPEG / RTSP Stream Viewer**: Thay thế `SnapshotFallback` bằng thư viện phát video trực tiếp cho camera khi vào Live View.
 5. **Backend Audit Trail Persistence**: Đồng bộ toàn bộ lịch sử thao tác của người dùng về cơ sở dữ liệu Backend.
+
+---
+
+## 7. Lịch sử Git Commits trên nhánh `feature/flutter-ui`
+
+- `9b758ef` - `test(integration): assert immediate needsHelp status right after contact selection`
+- `552ccc8` - `docs: update BAO_CAO_UI.md with exact test metrics and review outcome`
+- `fd871d0` - `fix(review): update emergency flow test steps and accessibility semantics`
+- `4f65793` - `feat: complete fall detection Flutter UI`
+- `82cdef0` - `test: add loading button, successful link navigation, keyboard-safe layout, and logout redirect tests`
+- `305555f` - `feat: build household linking, settings screens, and router redirect wiring`
+- `c5f12fd` - `test: add widget test verifying multi-contact audit timeline display name resolution and distinct entries`
+- `c995c68` - `refactor: map contactTarget IDs to human-readable names in EventDetail audit timeline`
+- `5cf24c7` - `feat: implement event history and event detail screens`
+- `38a5ee6` - `fix: filter current user in emergency sheet and assert 3 cards remain interactive after sheet dismiss`
