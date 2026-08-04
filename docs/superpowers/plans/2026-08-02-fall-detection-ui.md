@@ -1355,25 +1355,25 @@ git commit -m "feat: build event history and detail screens"
 - Create: test/features/household/presentation/link_household_screen_test.dart
 - Create: test/features/settings/presentation/settings_screen_test.dart
 
-- [ ] **Step 1: Write Link Household tests**
+- [x] **Step 1: Write Link Household tests**
 
 Assert phone validation, loading button, invalid-phone inline error, successful mock link, QR alternative semantics and keyboard-safe scroll layout.
 
 Use Vietnamese phone acceptance rule: 10 digits after removing spaces, starts with 0.
 
-- [ ] **Step 2: Implement Link Household**
+- [x] **Step 2: Implement Link Household**
 
 Use Form + TextFormField with phone keyboard, FilledButton Nhận mã xác thực and outlined Quét mã QR. Mock link routes to /home after success. Do not implement a scanner or real OTP network flow.
 
-- [ ] **Step 3: Write Settings tests**
+- [x] **Step 3: Write Settings tests**
 
 Assert member names/roles, invite action, zone switches, Telegram guidance, logout confirmation and unlink redirect. Verify 48dp targets at text scale 2.0.
 
-- [ ] **Step 4: Implement Settings**
+- [x] **Step 4: Implement Settings**
 
 Render three sections with Warm Guardian surfaces. Notification switches call HouseholdRepository.updateZonePreference. Telegram button shows mock guidance. Logout uses a confirmation dialog because it ends the linked session.
 
-- [ ] **Step 5: Run household/settings tests and commit**
+- [x] **Step 5: Run household/settings tests and commit**
 
 Run:
 
@@ -1383,6 +1383,7 @@ flutter analyze
 git add lib/features/household lib/features/settings test/features/household test/features/settings
 git commit -m "feat: build household linking and settings"
 ~~~
+
 
 ### Task 14: Finish navigation, integration tests, accessibility and report
 
