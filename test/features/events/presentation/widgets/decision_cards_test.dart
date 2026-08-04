@@ -355,14 +355,14 @@ void main() {
         expect(dialerAction, isNotEmpty);
         expect(dialerAction.first.contactTarget, equals('user_minh_anh'));
 
-        // Verify chronological order: dialerOpened < markedNeedsHelp < contactSelected
-        // (dialer opens before onContactSelected callback fires)
+        // Verify chronological order: markedNeedsHelp < contactSelected < dialerOpened
+        // (User intent recorded and status mutated first, system opens dialer second)
         final types = actions.map((a) => a.type).toList();
-        final doIndex = types.indexOf(FallEventActionType.dialerOpened);
         final nhIndex = types.indexOf(FallEventActionType.markedNeedsHelp);
         final csIndex = types.indexOf(FallEventActionType.contactSelected);
-        expect(doIndex, lessThan(nhIndex));
+        final doIndex = types.indexOf(FallEventActionType.dialerOpened);
         expect(nhIndex, lessThan(csIndex));
+        expect(csIndex, lessThan(doIndex));
       },
     );
   });

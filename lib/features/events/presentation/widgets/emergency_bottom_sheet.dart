@@ -11,6 +11,7 @@ class EmergencyBottomSheet extends ConsumerWidget {
   const EmergencyBottomSheet({
     required this.onContactSelected,
     this.onDialerOpened,
+    this.onOutcomeRequested,
     this.currentUserId = 'user_current',
     super.key,
   });
@@ -19,6 +20,8 @@ class EmergencyBottomSheet extends ConsumerWidget {
   onContactSelected;
   final Future<void> Function(String target, String phoneNumber)?
   onDialerOpened;
+  final Future<void> Function(String target, String phoneNumber)?
+  onOutcomeRequested;
   final String currentUserId;
 
   @override
@@ -101,11 +104,12 @@ class EmergencyBottomSheet extends ConsumerWidget {
                   trailing: const Icon(Icons.phone, color: AppColors.redAccent),
                   onTap: () async {
                     Navigator.of(context).pop();
+                    await onContactSelected('115', '115');
                     final opened = await dialer.openDialer('115');
                     if (opened) {
                       await onDialerOpened?.call('115', '115');
                     }
-                    await onContactSelected('115', '115');
+                    await onOutcomeRequested?.call('115', '115');
                   },
                 ),
               ),
@@ -196,6 +200,10 @@ class EmergencyBottomSheet extends ConsumerWidget {
                           ),
                           onTap: () async {
                             Navigator.of(context).pop();
+                            await onContactSelected(
+                              member.userId,
+                              member.phoneNumber,
+                            );
                             final opened = await dialer.openDialer(
                               member.phoneNumber,
                             );
@@ -205,7 +213,7 @@ class EmergencyBottomSheet extends ConsumerWidget {
                                 member.phoneNumber,
                               );
                             }
-                            await onContactSelected(
+                            await onOutcomeRequested?.call(
                               member.userId,
                               member.phoneNumber,
                             );

@@ -144,9 +144,6 @@ class _PendingDecisionCards extends ConsumerWidget {
       builder: (modalContext) {
         return EmergencyBottomSheet(
           currentUserId: actorId,
-          onDialerOpened: (target, phoneNumber) async {
-            await controller.recordDialerOpened(event.eventId, actorId, target);
-          },
           onContactSelected: (target, phoneNumber) async {
             if (event.status == FallEventStatus.pending) {
               // First contact tap: atomic pending -> needsHelp mutation
@@ -163,6 +160,11 @@ class _PendingDecisionCards extends ConsumerWidget {
                 target,
               );
             }
+          },
+          onDialerOpened: (target, phoneNumber) async {
+            await controller.recordDialerOpened(event.eventId, actorId, target);
+          },
+          onOutcomeRequested: (target, phoneNumber) async {
             if (context.mounted) {
               await _showContactOutcomeDialog(
                 context,
@@ -281,9 +283,6 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
       builder: (modalContext) {
         return EmergencyBottomSheet(
           currentUserId: actorId,
-          onDialerOpened: (target, phoneNumber) async {
-            await controller.recordDialerOpened(event.eventId, actorId, target);
-          },
           onContactSelected: (target, phoneNumber) async {
             // Subsequent contact attempt on needsHelp
             await controller.recordContactSelected(
@@ -291,6 +290,11 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
               actorId,
               target,
             );
+          },
+          onDialerOpened: (target, phoneNumber) async {
+            await controller.recordDialerOpened(event.eventId, actorId, target);
+          },
+          onOutcomeRequested: (target, phoneNumber) async {
             if (context.mounted) {
               await _showContactOutcomeDialog(
                 context,

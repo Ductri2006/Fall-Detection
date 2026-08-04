@@ -163,27 +163,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Real chronological order for first contact attempt:
-        // dialerOpened(Minh Anh) → markedNeedsHelp → contactSelected(Minh Anh) → outcome(Minh Anh)
+        // Correct business chronological order for first contact attempt:
+        // markedNeedsHelp → contactSelected(Minh Anh) → dialerOpened(Minh Anh) → outcome(Minh Anh)
+        final posContactMA = tester
+            .getTopLeft(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'))
+            .dy;
         final posDialerMA = tester
             .getTopLeft(
               find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'),
             )
             .dy;
-        final posContactMA = tester
-            .getTopLeft(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'))
-            .dy;
         final posOutcomeMA = tester
             .getTopLeft(find.text('Chưa liên lạc được với Nguyễn Minh Anh'))
             .dy;
-        // Second contact attempt: dialerOpened(115) → contactSelected(115)
-        final posDialer115 = tester
-            .getTopLeft(find.text('Đã mở ứng dụng gọi điện cho Cấp cứu 115'))
+        // Second contact attempt: contactSelected(115) → dialerOpened(115)
+        final posContact115 = tester
+            .getTopLeft(find.text('Đã chọn liên hệ: Cấp cứu 115'))
             .dy;
 
-        expect(posDialerMA, lessThan(posContactMA));
-        expect(posContactMA, lessThan(posOutcomeMA));
-        expect(posOutcomeMA, lessThan(posDialer115));
+        expect(posContactMA, lessThan(posDialerMA));
+        expect(posDialerMA, lessThan(posOutcomeMA));
+        expect(posOutcomeMA, lessThan(posContact115));
       },
     );
 
@@ -225,26 +225,26 @@ class FakeMultiContactEventRepository extends MockEventRepository {
 
   final List<FallEventAction> _actions = [
     // First contact attempt: Nguyễn Minh Anh
-    // Real execution order: dialerOpened → markedNeedsHelp → contactSelected → contactOutcomeRecorded
+    // Business order: markedNeedsHelp → contactSelected → dialerOpened → contactOutcomeRecorded
     FallEventAction(
       actionId: 'action_001',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.dialerOpened,
+      type: FallEventActionType.markedNeedsHelp,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 30, 5),
-      contactTarget: 'user_minh_anh',
     ),
     FallEventAction(
       actionId: 'action_002',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.markedNeedsHelp,
+      type: FallEventActionType.contactSelected,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 30, 7),
+      contactTarget: 'user_minh_anh',
     ),
     FallEventAction(
       actionId: 'action_003',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.contactSelected,
+      type: FallEventActionType.dialerOpened,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 30, 10),
       contactTarget: 'user_minh_anh',
@@ -259,12 +259,11 @@ class FakeMultiContactEventRepository extends MockEventRepository {
       contactOutcome: ContactOutcome.notReached,
     ),
     // Second contact attempt: 115
-    // Real execution order: dialerOpened → contactSelected → contactOutcomeRecorded
-    // (no markedNeedsHelp — already needsHelp from first attempt)
+    // Business order: contactSelected → dialerOpened → contactOutcomeRecorded
     FallEventAction(
       actionId: 'action_005',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.dialerOpened,
+      type: FallEventActionType.contactSelected,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 31, 20),
       contactTarget: '115',
@@ -272,7 +271,7 @@ class FakeMultiContactEventRepository extends MockEventRepository {
     FallEventAction(
       actionId: 'action_006',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.contactSelected,
+      type: FallEventActionType.dialerOpened,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 31, 22),
       contactTarget: '115',
