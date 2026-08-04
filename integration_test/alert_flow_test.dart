@@ -128,8 +128,10 @@ void main() {
         await tester.tap(memberOption);
         await tester.pumpAndSettle();
 
-        // 4. Verify fake launcher receives member phone number
+        // 4. Verify fake launcher receives member phone number and status mutates atomically to needsHelp
         expect(fakeLauncher.launchedUrl, equals('tel:+84912345678'));
+        final immediateEvent = await eventRepo.getEventById('evt_001');
+        expect(immediateEvent?.status, equals(FallEventStatus.needsHelp));
 
         // 5. Report "Chưa liên hệ được" in outcome dialog
         final notReachedButton = find.text('Chưa liên hệ được');
@@ -137,7 +139,7 @@ void main() {
         await tester.tap(notReachedButton);
         await tester.pumpAndSettle();
 
-        // 6. Verify needsHelp becomes active and card updates
+        // 6. Verify needsHelp remains active and card updates
         final activeEvent = await eventRepo.getEventById('evt_001');
         expect(activeEvent?.status, equals(FallEventStatus.needsHelp));
         expect(find.text('Đang xử lý khẩn cấp'), findsOneWidget);
