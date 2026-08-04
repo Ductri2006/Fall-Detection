@@ -25,7 +25,7 @@
   - Tự động điều hướng / redirect khi tài khoản ở trạng thái liên kết hay hủy liên kết.
   - Ẩn thanh bottom `NavigationBar` ở các màn hình phụ như Live View và Chi tiết sự kiện.
 - **Kiểm thử tự động (Goldens, Unit, Widget, Integration)**:
-  - 100% tests vượt qua (**103/103 tests pass**).
+  - 100% tests vượt qua (**103/103 unit & widget tests pass**, **2/2 end-to-end integration tests pass**, Tổng **105/105 tests pass**).
   - Bổ sung bộ ảnh kiểm thử thị giác Golden Baselines (`home_pending_320x568.png`, `home_needs_help_390x844.png`, `home_tablet_800x1280.png`).
   - Đã thực hiện kiểm tra độ tương thích giao diện tại 3 tỉ lệ font (`textScale = 1.0`, `1.3`, `2.0`).
 
