@@ -1400,11 +1400,11 @@ git commit -m "feat: build household linking and settings"
 - Create: BAO_CAO_UI.md
 - Modify tests as required only to correct integration wiring
 
-- [ ] **Step 1: Replace every temporary route stub**
+- [x] **Step 1: Replace every temporary route stub**
 
 Verify app_router.dart points to final Home, Camera List, Live View, Event History, Event Detail, Settings and Link Household screens. Remove route-stub classes/files.
 
-- [ ] **Step 2: Write end-to-end direct-safe flow**
+- [x] **Step 2: Write end-to-end direct-safe flow**
 
 integration_test/alert_flow_test.dart must:
 
@@ -1417,7 +1417,7 @@ integration_test/alert_flow_test.dart must:
 7. tap Hoàn tác within the window.
 8. verify pending banner returns.
 
-- [ ] **Step 3: Add emergency-flow integration path**
+- [x] **Step 3: Add emergency-flow integration path**
 
 In the same test file:
 
@@ -1437,7 +1437,7 @@ In the same test file:
 > **QA Note for Task 14:** Test audit trail hiện tại xác nhận từng dòng nội dung tồn tại nhưng chưa xác nhận thứ tự hiển thị đúng theo thời gian (chronological order). Bổ sung assertion kiểm tra vị trí/thứ tự hiển thị tương đối của các phần tử audit trail (ví dụ: dùng `tester.getTopLeft` hoặc danh sách thứ tự phần tử) trước khi hoàn thành dự án.
 
 
-- [ ] **Step 4: Add real golden regressions and run the responsive matrix**
+- [x] **Step 4: Add real golden regressions and run the responsive matrix**
 
 Create test/goldens/warm_guardian_golden_test.dart using matchesGoldenFile. Fix TargetPlatform.android, devicePixelRatio 1.0, disable debug shadows and pump the Home screen with deterministic clocks/data. Capture:
 
@@ -1469,7 +1469,7 @@ Run widget tests at:
 
 Check no overflow, all emergency actions have semantic labels, and no status relies on color alone.
 
-- [ ] **Step 5: Run full verification**
+- [x] **Step 5: Run full verification**
 
 Run:
 
@@ -1482,7 +1482,7 @@ flutter test integration_test
 
 Expected: formatter clean, analyzer clean, all unit/widget/integration tests pass.
 
-- [ ] **Step 6: Write BAO_CAO_UI.md in Vietnamese**
+- [x] **Step 6: Write BAO_CAO_UI.md in Vietnamese**
 
 Include exactly:
 
@@ -1493,7 +1493,7 @@ Include exactly:
 5. Assumptions from the approved design spec.
 6. Next work: Dio/FastAPI, WebSocket, FCM, MJPEG and backend audit persistence.
 
-- [ ] **Step 7: Final app smoke run**
+- [x] **Step 7: Final app smoke run**
 
 Run:
 
@@ -1504,7 +1504,7 @@ flutter run
 
 Expected: app opens without console errors on one available mobile emulator/device. Manually verify Home pending and needsHelp states, offline Cầu thang summary, emergency sheet and History colors.
 
-- [ ] **Step 8: Commit final integration**
+- [x] **Step 8: Commit final integration**
 
 Run:
 
@@ -1513,7 +1513,7 @@ git add lib test integration_test BAO_CAO_UI.md pubspec.yaml pubspec.lock
 git commit -m "feat: complete fall detection Flutter UI"
 ~~~
 
-- [ ] **Step 9: Request code review before publishing**
+- [x] **Step 9: Request code review before publishing**
 
 Use superpowers:requesting-code-review. Resolve correctness findings, rerun the full verification commands and create follow-up commits rather than amending existing commits.
 
