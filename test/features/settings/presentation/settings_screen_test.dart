@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:fall_detection_app/app/app.dart';
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
+import 'package:fall_detection_app/app/router/app_router.dart';
 import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
 import 'package:fall_detection_app/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -106,6 +110,58 @@ void main() {
       expect(mockRepo.unlinkedCalled, isTrue);
     });
 
+    testWidgets('confirming logout unlinks household and redirects router to /link-household', (tester) async {
+      final controller = StreamController<bool>.broadcast();
+      addTearDown(controller.close);
+
+      final repo = StreamableHouseholdRepository(controller);
+
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Start with linked state = true
+      controller.add(true);
+
+      final router = container.read(appRouterProvider);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const FallDetectionApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Navigate to settings screen
+      router.go('/settings');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Cài đặt'), findsOneWidget);
+
+      // Tap logout button
+      final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
+      await tester.ensureVisible(logoutButton);
+      await tester.tap(logoutButton);
+      await tester.pumpAndSettle();
+
+      // Confirm logout dialog
+      final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
+      await tester.tap(confirmButton);
+
+      // Allow unlink to finish and stream to emit false
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      // Verify router redirected to /link-household screen and NavigationBar is hidden
+      expect(find.text('Liên kết hộ gia đình'), findsOneWidget);
+      expect(find.text('Warm Guardian'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
     testWidgets('renders cleanly at text scale 2.0 with minimum touch targets', (tester) async {
       await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
       await tester.pumpAndSettle();
@@ -125,3 +181,19 @@ class FakeTrackingHouseholdRepository extends MockHouseholdRepository {
     await super.unlink();
   }
 }
+
+class StreamableHouseholdRepository extends MockHouseholdRepository {
+  StreamableHouseholdRepository(this._controller);
+
+  final StreamController<bool> _controller;
+
+  @override
+  Stream<bool> watchLinkedState() => _controller.stream;
+
+  @override
+  Future<void> unlink() async {
+    await super.unlink();
+    _controller.add(false);
+  }
+}
+

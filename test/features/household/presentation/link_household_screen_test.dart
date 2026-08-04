@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
 import 'package:fall_detection_app/features/household/presentation/link_household_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 Widget _buildLinkApp({ProviderContainer? container}) {
   final cont = container ??
@@ -66,6 +69,89 @@ void main() {
       );
     });
 
+    testWidgets('displays loading progress indicator while submitting valid phone', (tester) async {
+      final repo = SlowHouseholdRepository();
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildLinkApp(container: container));
+      await tester.pumpAndSettle();
+
+      final phoneInput = find.byType(TextFormField);
+      await tester.enterText(phoneInput, '0901234567');
+
+      final submitButton = find.text('Nhận mã xác thực');
+      await tester.tap(submitButton);
+
+      // Pump frame to start async _handleLinkPhone before linkCompleter completes
+      await tester.pump();
+
+      // Verify loading indicator is visible and text is hidden
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Nhận mã xác thực'), findsNothing);
+
+      // Complete linking
+      repo.linkCompleter.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('successful mock link calls linkWithPhone and navigates to /home', (tester) async {
+      final repo = SlowHouseholdRepository();
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      bool navigatedToHome = false;
+
+      final router = GoRouter(
+        initialLocation: '/link-household',
+        routes: [
+          GoRoute(
+            path: '/link-household',
+            builder: (context, state) => const LinkHouseholdScreen(),
+          ),
+          GoRoute(
+            path: '/home',
+            builder: (context, state) {
+              navigatedToHome = true;
+              return const Scaffold(body: Text('Home Destination Screen'));
+            },
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final phoneInput = find.byType(TextFormField);
+      await tester.enterText(phoneInput, '090 123 4567');
+
+      repo.linkCompleter.complete();
+      final submitButton = find.text('Nhận mã xác thực');
+      await tester.tap(submitButton);
+      await tester.pumpAndSettle();
+
+      expect(repo.linkedPhone, equals('0901234567'));
+      expect(navigatedToHome, isTrue);
+      expect(find.text('Home Destination Screen'), findsOneWidget);
+    });
+
     testWidgets('QR button has valid accessibility semantics and displays SnackBar on tap', (tester) async {
       await tester.pumpWidget(_buildLinkApp());
       await tester.pumpAndSettle();
@@ -81,5 +167,33 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('renders keyboard-safe scroll layout without overflow when keyboard is open', (tester) async {
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(_buildLinkApp());
+      await tester.pumpAndSettle();
+
+      final phoneInput = find.byType(TextFormField);
+      await tester.tap(phoneInput);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+    });
   });
 }
+
+class SlowHouseholdRepository extends MockHouseholdRepository {
+  final Completer<void> linkCompleter = Completer<void>();
+  String? linkedPhone;
+
+  @override
+  Future<void> linkWithPhone(String phoneNumber) async {
+    linkedPhone = phoneNumber;
+    await linkCompleter.future;
+    await super.linkWithPhone(phoneNumber);
+  }
+}
+
