@@ -163,24 +163,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final pos1 = tester
-            .getTopLeft(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'))
-            .dy;
-        final pos2 = tester
+        // Real chronological order for first contact attempt:
+        // dialerOpened(Minh Anh) → markedNeedsHelp → contactSelected(Minh Anh) → outcome(Minh Anh)
+        final posDialerMA = tester
             .getTopLeft(
               find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'),
             )
             .dy;
-        final pos3 = tester
+        final posContactMA = tester
+            .getTopLeft(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'))
+            .dy;
+        final posOutcomeMA = tester
             .getTopLeft(find.text('Chưa liên lạc được với Nguyễn Minh Anh'))
             .dy;
-        final pos4 = tester
-            .getTopLeft(find.text('Đã chọn liên hệ: Cấp cứu 115'))
+        // Second contact attempt: dialerOpened(115) → contactSelected(115)
+        final posDialer115 = tester
+            .getTopLeft(find.text('Đã mở ứng dụng gọi điện cho Cấp cứu 115'))
             .dy;
 
-        expect(pos1, lessThan(pos2));
-        expect(pos2, lessThan(pos3));
-        expect(pos3, lessThan(pos4));
+        expect(posDialerMA, lessThan(posContactMA));
+        expect(posContactMA, lessThan(posOutcomeMA));
+        expect(posOutcomeMA, lessThan(posDialer115));
       },
     );
 
@@ -221,27 +224,29 @@ class FakeMultiContactEventRepository extends MockEventRepository {
   );
 
   final List<FallEventAction> _actions = [
+    // First contact attempt: Nguyễn Minh Anh
+    // Real execution order: dialerOpened → markedNeedsHelp → contactSelected → contactOutcomeRecorded
     FallEventAction(
       actionId: 'action_001',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.markedNeedsHelp,
+      type: FallEventActionType.dialerOpened,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 30, 5),
+      contactTarget: 'user_minh_anh',
     ),
     FallEventAction(
       actionId: 'action_002',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.contactSelected,
+      type: FallEventActionType.markedNeedsHelp,
       actorId: 'user_current',
-      timestamp: DateTime(2026, 8, 2, 14, 30, 10),
-      contactTarget: 'user_minh_anh',
+      timestamp: DateTime(2026, 8, 2, 14, 30, 7),
     ),
     FallEventAction(
       actionId: 'action_003',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.dialerOpened,
+      type: FallEventActionType.contactSelected,
       actorId: 'user_current',
-      timestamp: DateTime(2026, 8, 2, 14, 30, 12),
+      timestamp: DateTime(2026, 8, 2, 14, 30, 10),
       contactTarget: 'user_minh_anh',
     ),
     FallEventAction(
@@ -253,10 +258,13 @@ class FakeMultiContactEventRepository extends MockEventRepository {
       contactTarget: 'user_minh_anh',
       contactOutcome: ContactOutcome.notReached,
     ),
+    // Second contact attempt: 115
+    // Real execution order: dialerOpened → contactSelected → contactOutcomeRecorded
+    // (no markedNeedsHelp — already needsHelp from first attempt)
     FallEventAction(
       actionId: 'action_005',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.contactSelected,
+      type: FallEventActionType.dialerOpened,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 31, 20),
       contactTarget: '115',
@@ -264,7 +272,7 @@ class FakeMultiContactEventRepository extends MockEventRepository {
     FallEventAction(
       actionId: 'action_006',
       eventId: 'evt_multi_contact',
-      type: FallEventActionType.dialerOpened,
+      type: FallEventActionType.contactSelected,
       actorId: 'user_current',
       timestamp: DateTime(2026, 8, 2, 14, 31, 22),
       contactTarget: '115',

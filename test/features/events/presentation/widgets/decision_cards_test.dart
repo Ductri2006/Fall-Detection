@@ -312,5 +312,58 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'selecting contact records dialerOpened action with correct contactTarget when dialer succeeds',
+      (tester) async {
+        final mockRepo = MockEventRepository();
+        final fakeDialer = FakeDialerAdapter();
+        final container = ProviderContainer(
+          overrides: [
+            eventRepositoryProvider.overrideWithValue(mockRepo),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+            dialerAdapterProvider.overrideWithValue(fakeDialer),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final event = await mockRepo.getEventById('evt_001');
+        expect(event?.status, FallEventStatus.pending);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              home: Scaffold(body: DecisionCards(event: event!)),
+            ),
+          ),
+        );
+
+        // Open sheet and select contact
+        await tester.tap(find.text('Cần trợ giúp'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nguyễn Minh Anh'));
+        await tester.pumpAndSettle();
+
+        // Verify dialerOpened action exists with correct contactTarget
+        final actions = await mockRepo.watchActions('evt_001').first;
+        final dialerAction = actions.where(
+          (a) => a.type == FallEventActionType.dialerOpened,
+        );
+        expect(dialerAction, isNotEmpty);
+        expect(dialerAction.first.contactTarget, equals('user_minh_anh'));
+
+        // Verify chronological order: dialerOpened < markedNeedsHelp < contactSelected
+        // (dialer opens before onContactSelected callback fires)
+        final types = actions.map((a) => a.type).toList();
+        final doIndex = types.indexOf(FallEventActionType.dialerOpened);
+        final nhIndex = types.indexOf(FallEventActionType.markedNeedsHelp);
+        final csIndex = types.indexOf(FallEventActionType.contactSelected);
+        expect(doIndex, lessThan(nhIndex));
+        expect(nhIndex, lessThan(csIndex));
+      },
+    );
   });
 }
