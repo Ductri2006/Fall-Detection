@@ -17,13 +17,16 @@ void main() {
       expect(capturedUri, Uri(scheme: 'tel', path: '+84912345678'));
     });
 
-    test('FakeDialerAdapter captures phone number without invoking url_launcher', () async {
-      final fakeAdapter = FakeDialerAdapter();
-      final success = await fakeAdapter.openDialer('115');
+    test(
+      'FakeDialerAdapter captures phone number without invoking url_launcher',
+      () async {
+        final fakeAdapter = FakeDialerAdapter();
+        final success = await fakeAdapter.openDialer('115');
 
-      expect(success, isTrue);
-      expect(fakeAdapter.lastOpenedPhoneNumber, '115');
-      expect(fakeAdapter.lastOpenedUri, Uri(scheme: 'tel', path: '115'));
-    });
+        expect(success, isTrue);
+        expect(fakeAdapter.lastOpenedPhoneNumber, '115');
+        expect(fakeAdapter.lastOpenedUri, Uri(scheme: 'tel', path: '115'));
+      },
+    );
   });
 }

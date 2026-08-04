@@ -104,10 +104,11 @@ class ActiveAlertBanner extends StatelessWidget {
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.redAccent,
                             foregroundColor: Colors.white,
-                            minimumSize:
-                                const Size(0, AppSpacing.minTouchTarget),
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 14),
+                            minimumSize: const Size(
+                              0,
+                              AppSpacing.minTouchTarget,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
                           child: Text(actionLabel),
                         ),

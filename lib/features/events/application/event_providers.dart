@@ -10,9 +10,11 @@ final eventsProvider = StreamProvider<List<FallEvent>>(
 final activeEventsProvider = Provider<AsyncValue<List<FallEvent>>>((ref) {
   return ref.watch(eventsProvider).whenData((events) {
     final active = events
-        .where((event) =>
-            event.status == FallEventStatus.pending ||
-            event.status == FallEventStatus.needsHelp)
+        .where(
+          (event) =>
+              event.status == FallEventStatus.pending ||
+              event.status == FallEventStatus.needsHelp,
+        )
         .toList();
     active.sort((a, b) {
       if (a.status != b.status) {
@@ -31,21 +33,30 @@ FallEvent? _findEventById(List<FallEvent> events, String id) {
   return null;
 }
 
-final eventByIdProvider = Provider.family<AsyncValue<FallEvent?>, String>((ref, id) {
-  return ref.watch(eventsProvider).whenData((events) => _findEventById(events, id));
+final eventByIdProvider = Provider.family<AsyncValue<FallEvent?>, String>((
+  ref,
+  id,
+) {
+  return ref
+      .watch(eventsProvider)
+      .whenData((events) => _findEventById(events, id));
 });
 
 final pendingEventForCameraProvider =
     Provider.family<AsyncValue<FallEvent?>, String>((ref, cameraId) {
-  return ref.watch(eventsProvider).whenData((events) {
-    final pending = events
-        .where((event) =>
-            event.cameraId == cameraId && event.status == FallEventStatus.pending)
-        .toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    return pending.isEmpty ? null : pending.first;
-  });
-});
+      return ref.watch(eventsProvider).whenData((events) {
+        final pending =
+            events
+                .where(
+                  (event) =>
+                      event.cameraId == cameraId &&
+                      event.status == FallEventStatus.pending,
+                )
+                .toList()
+              ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+        return pending.isEmpty ? null : pending.first;
+      });
+    });
 
 class EventHistoryFilter {
   const EventHistoryFilter({
@@ -86,8 +97,8 @@ class EventHistoryFilterNotifier extends Notifier<EventHistoryFilter> {
 
 final eventHistoryFilterProvider =
     NotifierProvider<EventHistoryFilterNotifier, EventHistoryFilter>(
-  EventHistoryFilterNotifier.new,
-);
+      EventHistoryFilterNotifier.new,
+    );
 
 final eventHistoryProvider = Provider<AsyncValue<List<FallEvent>>>((ref) {
   final filter = ref.watch(eventHistoryFilterProvider);
@@ -99,7 +110,8 @@ final eventHistoryProvider = Provider<AsyncValue<List<FallEvent>>>((ref) {
       if (filter.status != null && filter.status != event.status) {
         return false;
       }
-      if (filter.startDate != null && event.timestamp.isBefore(filter.startDate!)) {
+      if (filter.startDate != null &&
+          event.timestamp.isBefore(filter.startDate!)) {
         return false;
       }
       if (filter.endDate != null && event.timestamp.isAfter(filter.endDate!)) {
@@ -112,5 +124,5 @@ final eventHistoryProvider = Provider<AsyncValue<List<FallEvent>>>((ref) {
 
 final eventActionsProvider =
     StreamProvider.family<List<FallEventAction>, String>((ref, eventId) {
-  return ref.watch(eventRepositoryProvider).watchActions(eventId);
-});
+      return ref.watch(eventRepositoryProvider).watchActions(eventId);
+    });

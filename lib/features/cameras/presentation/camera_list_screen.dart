@@ -16,9 +16,7 @@ class CameraListScreen extends ConsumerWidget {
     final camerasAsync = ref.watch(camerasProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Danh sách camera'),
-      ),
+      appBar: AppBar(title: const Text('Danh sách camera')),
       body: AppAsyncView<List<Camera>>(
         value: camerasAsync,
         onRetry: () => ref.invalidate(camerasProvider),
@@ -48,9 +46,7 @@ class CameraListScreen extends ConsumerWidget {
                     ? _CameraSliverList(cameras: cameras)
                     : _CameraSliverGrid(cameras: cameras),
               ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: AppSpacing.x3),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.x3)),
             ],
           );
         },
@@ -67,24 +63,21 @@ class _CameraSliverList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final camera = cameras[index];
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index < cameras.length - 1 ? AppSpacing.x1 : 0,
-            ),
-            child: CameraCard(
-              camera: camera,
-              isCompact: true,
-              onTap: () {
-                context.push('/cameras/${camera.cameraId}/live');
-              },
-            ),
-          );
-        },
-        childCount: cameras.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final camera = cameras[index];
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: index < cameras.length - 1 ? AppSpacing.x1 : 0,
+          ),
+          child: CameraCard(
+            camera: camera,
+            isCompact: true,
+            onTap: () {
+              context.push('/cameras/${camera.cameraId}/live');
+            },
+          ),
+        );
+      }, childCount: cameras.length),
     );
   }
 }
@@ -103,18 +96,15 @@ class _CameraSliverGrid extends StatelessWidget {
         crossAxisSpacing: AppSpacing.x1,
         childAspectRatio: 0.85,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final camera = cameras[index];
-          return CameraCard(
-            camera: camera,
-            onTap: () {
-              context.push('/cameras/${camera.cameraId}/live');
-            },
-          );
-        },
-        childCount: cameras.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final camera = cameras[index];
+        return CameraCard(
+          camera: camera,
+          onTap: () {
+            context.push('/cameras/${camera.cameraId}/live');
+          },
+        );
+      }, childCount: cameras.length),
     );
   }
 }

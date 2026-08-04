@@ -121,10 +121,12 @@ class _CameraHealthSection extends StatelessWidget {
       child: AppAsyncView<List<Camera>>(
         value: camerasAsync,
         builder: (cameras) {
-          final online =
-              cameras.where((c) => c.status == CameraStatus.online).length;
-          final offline =
-              cameras.where((c) => c.status == CameraStatus.offline).toList();
+          final online = cameras
+              .where((c) => c.status == CameraStatus.online)
+              .length;
+          final offline = cameras
+              .where((c) => c.status == CameraStatus.offline)
+              .toList();
 
           return Padding(
             padding: const EdgeInsets.symmetric(
@@ -136,9 +138,7 @@ class _CameraHealthSection extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
-                border: Border.all(
-                  color: AppColors.graySurface,
-                ),
+                border: Border.all(color: AppColors.graySurface),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,18 +231,15 @@ class _CameraGridSection extends StatelessWidget {
               sliver: _ResponsiveCameraGrid(cameras: cameras),
             ),
             // Bottom padding
-            const SliverToBoxAdapter(
-              child: SizedBox(height: AppSpacing.x3),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.x3)),
           ],
         );
       },
       loading: () => const SliverToBoxAdapter(
         child: Center(child: CircularProgressIndicator()),
       ),
-      error: (error, _) => SliverToBoxAdapter(
-        child: Center(child: Text('Lỗi: $error')),
-      ),
+      error: (error, _) =>
+          SliverToBoxAdapter(child: Center(child: Text('Lỗi: $error'))),
     );
   }
 }
@@ -264,24 +261,21 @@ class _ResponsiveCameraGrid extends StatelessWidget {
 
     if (useOneColumn) {
       return SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final camera = cameras[index];
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: index < cameras.length - 1 ? AppSpacing.x1 : 0,
-              ),
-              child: CameraCard(
-                camera: camera,
-                isCompact: true,
-                onTap: () {
-                  context.push('/cameras/${camera.cameraId}/live');
-                },
-              ),
-            );
-          },
-          childCount: cameras.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final camera = cameras[index];
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index < cameras.length - 1 ? AppSpacing.x1 : 0,
+            ),
+            child: CameraCard(
+              camera: camera,
+              isCompact: true,
+              onTap: () {
+                context.push('/cameras/${camera.cameraId}/live');
+              },
+            ),
+          );
+        }, childCount: cameras.length),
       );
     }
 
@@ -292,18 +286,15 @@ class _ResponsiveCameraGrid extends StatelessWidget {
         crossAxisSpacing: AppSpacing.x1,
         childAspectRatio: 0.85,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final camera = cameras[index];
-          return CameraCard(
-            camera: camera,
-            onTap: () {
-              context.push('/cameras/${camera.cameraId}/live');
-            },
-          );
-        },
-        childCount: cameras.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final camera = cameras[index];
+        return CameraCard(
+          camera: camera,
+          onTap: () {
+            context.push('/cameras/${camera.cameraId}/live');
+          },
+        );
+      }, childCount: cameras.length),
     );
   }
 }

@@ -6,9 +6,7 @@ abstract class DialerAdapter {
 }
 
 class UrlLauncherDialerAdapter implements DialerAdapter {
-  const UrlLauncherDialerAdapter({
-    this.launchUrlFn,
-  });
+  const UrlLauncherDialerAdapter({this.launchUrlFn});
 
   final Future<bool> Function(Uri uri)? launchUrlFn;
 

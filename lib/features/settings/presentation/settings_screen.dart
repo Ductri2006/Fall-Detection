@@ -27,7 +27,9 @@ class SettingsScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Chia sẻ mã liên kết bên dưới để thêm thành viên vào gia đình:'),
+            Text(
+              'Chia sẻ mã liên kết bên dưới để thêm thành viên vào gia đình:',
+            ),
             SizedBox(height: 12),
             SelectableText(
               'WARM-GUARD-8899',
@@ -89,9 +91,7 @@ class SettingsScreen extends ConsumerWidget {
               Navigator.of(context).pop();
               await ref.read(householdRepositoryProvider).unlink();
             },
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.redAccent,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.redAccent),
             child: const Text('Đăng xuất'),
           ),
         ],
@@ -104,9 +104,7 @@ class SettingsScreen extends ConsumerWidget {
     final membersAsync = ref.watch(householdMembersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cài đặt'),
-      ),
+      appBar: AppBar(title: const Text('Cài đặt')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.x2),
         child: Column(
@@ -308,7 +306,10 @@ class SettingsScreen extends ConsumerWidget {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: () => _showLogoutConfirmation(context, ref),
-                icon: const Icon(Icons.logout_rounded, color: AppColors.redAccent),
+                icon: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.redAccent,
+                ),
                 label: const Text(
                   'Đăng xuất & Hủy liên kết hộ gia đình',
                   style: TextStyle(
@@ -320,8 +321,9 @@ class SettingsScreen extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.redAccent),
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppSpacing.controlRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.controlRadius,
+                    ),
                   ),
                 ),
               ),
@@ -336,10 +338,7 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    this.action,
-  });
+  const _SectionHeader({required this.title, this.action});
 
   final String title;
   final Widget? action;

@@ -9,11 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _buildSettingsApp({ProviderContainer? container, double textScale = 1.0}) {
-  final cont = container ??
+Widget _buildSettingsApp({
+  ProviderContainer? container,
+  double textScale = 1.0,
+}) {
+  final cont =
+      container ??
       ProviderContainer(
         overrides: [
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
 
@@ -30,7 +36,9 @@ Widget _buildSettingsApp({ProviderContainer? container, double textScale = 1.0})
 
 void main() {
   group('SettingsScreen', () {
-    testWidgets('renders member names, roles, and invite button', (tester) async {
+    testWidgets('renders member names, roles, and invite button', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildSettingsApp());
       await tester.pumpAndSettle();
 
@@ -49,12 +57,12 @@ void main() {
       expect(find.text('WARM-GUARD-8899'), findsOneWidget);
     });
 
-    testWidgets('toggling zone switch invokes updateZonePreference', (tester) async {
+    testWidgets('toggling zone switch invokes updateZonePreference', (
+      tester,
+    ) async {
       final mockRepo = MockHouseholdRepository();
       final container = ProviderContainer(
-        overrides: [
-          householdRepositoryProvider.overrideWithValue(mockRepo),
-        ],
+        overrides: [householdRepositoryProvider.overrideWithValue(mockRepo)],
       );
 
       await tester.pumpWidget(_buildSettingsApp(container: container));
@@ -82,93 +90,103 @@ void main() {
       expect(find.text('Đã hiểu'), findsOneWidget);
     });
 
-    testWidgets('logout button opens confirmation dialog and unlinks on confirm', (tester) async {
-      final mockRepo = FakeTrackingHouseholdRepository();
-      final container = ProviderContainer(
-        overrides: [
-          householdRepositoryProvider.overrideWithValue(mockRepo),
-        ],
-      );
+    testWidgets(
+      'logout button opens confirmation dialog and unlinks on confirm',
+      (tester) async {
+        final mockRepo = FakeTrackingHouseholdRepository();
+        final container = ProviderContainer(
+          overrides: [householdRepositoryProvider.overrideWithValue(mockRepo)],
+        );
 
-      await tester.pumpWidget(_buildSettingsApp(container: container));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildSettingsApp(container: container));
+        await tester.pumpAndSettle();
 
-      final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
-      expect(logoutButton, findsOneWidget);
+        final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
+        expect(logoutButton, findsOneWidget);
 
-      await tester.ensureVisible(logoutButton);
-      await tester.tap(logoutButton);
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(logoutButton);
+        await tester.tap(logoutButton);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Bạn có chắc chắn muốn đăng xuất và hủy liên kết hộ gia đình này không?'), findsOneWidget);
+        expect(
+          find.text(
+            'Bạn có chắc chắn muốn đăng xuất và hủy liên kết hộ gia đình này không?',
+          ),
+          findsOneWidget,
+        );
 
-      // Confirm logout
-      final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
-      await tester.tap(confirmButton);
-      await tester.pumpAndSettle();
+        // Confirm logout
+        final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
+        await tester.tap(confirmButton);
+        await tester.pumpAndSettle();
 
-      expect(mockRepo.unlinkedCalled, isTrue);
-    });
+        expect(mockRepo.unlinkedCalled, isTrue);
+      },
+    );
 
-    testWidgets('confirming logout unlinks household and redirects router to /link-household', (tester) async {
-      final controller = StreamController<bool>.broadcast();
-      addTearDown(controller.close);
+    testWidgets(
+      'confirming logout unlinks household and redirects router to /link-household',
+      (tester) async {
+        final controller = StreamController<bool>.broadcast();
+        addTearDown(controller.close);
 
-      final repo = StreamableHouseholdRepository(controller);
+        final repo = StreamableHouseholdRepository(controller);
 
-      final container = ProviderContainer(
-        overrides: [
-          householdRepositoryProvider.overrideWithValue(repo),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [householdRepositoryProvider.overrideWithValue(repo)],
+        );
+        addTearDown(container.dispose);
 
-      // Start with linked state = true
-      controller.add(true);
+        // Start with linked state = true
+        controller.add(true);
 
-      final router = container.read(appRouterProvider);
+        final router = container.read(appRouterProvider);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const FallDetectionApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const FallDetectionApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Navigate to settings screen
-      router.go('/settings');
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Cài đặt'), findsOneWidget);
+        // Navigate to settings screen
+        router.go('/settings');
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(AppBar, 'Cài đặt'), findsOneWidget);
 
-      // Tap logout button
-      final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
-      await tester.ensureVisible(logoutButton);
-      await tester.tap(logoutButton);
-      await tester.pumpAndSettle();
+        // Tap logout button
+        final logoutButton = find.text('Đăng xuất & Hủy liên kết hộ gia đình');
+        await tester.ensureVisible(logoutButton);
+        await tester.tap(logoutButton);
+        await tester.pumpAndSettle();
 
-      // Confirm logout dialog
-      final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
-      await tester.tap(confirmButton);
+        // Confirm logout dialog
+        final confirmButton = find.widgetWithText(FilledButton, 'Đăng xuất');
+        await tester.tap(confirmButton);
 
-      // Allow unlink to finish and stream to emit false
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pumpAndSettle();
+        // Allow unlink to finish and stream to emit false
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpAndSettle();
 
-      // Verify router redirected to /link-household screen and NavigationBar is hidden
-      expect(find.text('Liên kết hộ gia đình'), findsOneWidget);
-      expect(find.text('Warm Guardian'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
-    });
+        // Verify router redirected to /link-household screen and NavigationBar is hidden
+        expect(find.text('Liên kết hộ gia đình'), findsOneWidget);
+        expect(find.text('Warm Guardian'), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
 
-    testWidgets('renders cleanly at text scale 2.0 with minimum touch targets', (tester) async {
-      await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'renders cleanly at text scale 2.0 with minimum touch targets',
+      (tester) async {
+        await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cài đặt'), findsOneWidget);
-      expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
-    });
+        expect(find.text('Cài đặt'), findsOneWidget);
+        expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
+      },
+    );
   });
 }
 
@@ -196,4 +214,3 @@ class StreamableHouseholdRepository extends MockHouseholdRepository {
     _controller.add(false);
   }
 }
-

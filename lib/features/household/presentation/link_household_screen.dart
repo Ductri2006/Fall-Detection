@@ -61,7 +61,9 @@ class _LinkHouseholdScreenState extends ConsumerState<LinkHouseholdScreen> {
   void _handleQrScan() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Tính năng quét QR mã căn hộ sẽ được hỗ trợ trong phiên bản tới.'),
+        content: Text(
+          'Tính năng quét QR mã căn hộ sẽ được hỗ trợ trong phiên bản tới.',
+        ),
         duration: Duration(seconds: 3),
       ),
     );
@@ -149,8 +151,9 @@ class _LinkHouseholdScreenState extends ConsumerState<LinkHouseholdScreen> {
                               hintText: '0901234567',
                               prefixIcon: const Icon(Icons.phone_outlined),
                               border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppSpacing.controlRadius),
+                                borderRadius: BorderRadius.circular(
+                                  AppSpacing.controlRadius,
+                                ),
                               ),
                             ),
                             validator: _validatePhone,
@@ -167,8 +170,9 @@ class _LinkHouseholdScreenState extends ConsumerState<LinkHouseholdScreen> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.primaryAction,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(AppSpacing.controlRadius),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.controlRadius,
+                                  ),
                                 ),
                               ),
                               child: _isLoading
@@ -178,7 +182,9 @@ class _LinkHouseholdScreenState extends ConsumerState<LinkHouseholdScreen> {
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.5,
                                         valueColor:
-                                            AlwaysStoppedAnimation<Color>(Colors.white),
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
                                       ),
                                     )
                                   : const Text(
@@ -208,10 +214,13 @@ class _LinkHouseholdScreenState extends ConsumerState<LinkHouseholdScreen> {
                                 ),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.primaryAction,
-                                  side: const BorderSide(color: AppColors.primaryAction),
+                                  side: const BorderSide(
+                                    color: AppColors.primaryAction,
+                                  ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(AppSpacing.controlRadius),
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.controlRadius,
+                                    ),
                                   ),
                                 ),
                               ),

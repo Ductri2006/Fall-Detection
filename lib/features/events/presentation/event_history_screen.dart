@@ -66,9 +66,7 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
     final eventsAsync = ref.watch(eventsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lịch sử sự kiện'),
-      ),
+      appBar: AppBar(title: const Text('Lịch sử sự kiện')),
       body: Column(
         children: [
           // 1. Search Bar
@@ -99,13 +97,11 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
                 filled: true,
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.controlRadius),
+                  borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
                   borderSide: const BorderSide(color: AppColors.graySurface),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.controlRadius),
+                  borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
                   borderSide: const BorderSide(color: AppColors.graySurface),
                 ),
               ),
@@ -132,13 +128,16 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
                         setState(() => _selectedFilter = filter);
                       }
                     },
-                    selectedColor: AppColors.primaryTeal.withValues(alpha: 0.15),
+                    selectedColor: AppColors.primaryTeal.withValues(
+                      alpha: 0.15,
+                    ),
                     labelStyle: TextStyle(
                       color: isSelected
                           ? AppColors.primaryTeal
                           : AppColors.textSecondary,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                     ),
                   ),
                 );

@@ -283,22 +283,24 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.x1),
           const Text(
             'Hệ thống đang hỗ trợ kết nối người thân. Sau khi đã hỗ trợ xong, hãy xác nhận người thân an toàn.',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.redInk,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.redInk),
           ),
           const SizedBox(height: AppSpacing.x2),
 
           // Re-call / additional contact button
           OutlinedButton.icon(
-            onPressed: isBusy ? null : () => _reopenEmergencySheet(context, ref),
+            onPressed: isBusy
+                ? null
+                : () => _reopenEmergencySheet(context, ref),
             icon: const Icon(Icons.phone_in_talk, size: 18),
             label: const Text('Gọi lại cho người thân / 115'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.redInk,
               side: const BorderSide(color: AppColors.redAccent),
-              minimumSize: const Size(double.infinity, AppSpacing.minTouchTarget),
+              minimumSize: const Size(
+                double.infinity,
+                AppSpacing.minTouchTarget,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.x1),
@@ -312,8 +314,10 @@ class _NeedsHelpActiveCard extends ConsumerWidget {
               backgroundColor: AppColors.greenAccent,
               foregroundColor: Colors.white,
               elevation: 0,
-              minimumSize:
-                  const Size(double.infinity, AppSpacing.emergencyTouchTarget),
+              minimumSize: const Size(
+                double.infinity,
+                AppSpacing.emergencyTouchTarget,
+              ),
             ),
           ),
         ],
@@ -387,19 +391,13 @@ class _DecisionCardTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: textColor,
-                      ),
+                      style: TextStyle(fontSize: 12, color: textColor),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppSpacing.x1),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: textColor,
-              ),
+              Icon(Icons.chevron_right_rounded, color: textColor),
             ],
           ),
         ),

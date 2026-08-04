@@ -23,22 +23,25 @@ void main() {
       expect(find.text('Content Data'), findsOneWidget);
     });
 
-    testWidgets('renders default CircularProgressIndicator when AsyncValue is loading', (tester) async {
-      const value = AsyncValue<String>.loading();
+    testWidgets(
+      'renders default CircularProgressIndicator when AsyncValue is loading',
+      (tester) async {
+        const value = AsyncValue<String>.loading();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AppAsyncView<String>(
-              value: value,
-              builder: (data) => Text(data),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AppAsyncView<String>(
+                value: value,
+                builder: (data) => Text(data),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      },
+    );
 
     testWidgets('renders custom loadingWidget when provided', (tester) async {
       const value = AsyncValue<String>.loading();
@@ -59,7 +62,9 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
-    testWidgets('renders EmptyState with errorTitle and triggers onRetry', (tester) async {
+    testWidgets('renders EmptyState with errorTitle and triggers onRetry', (
+      tester,
+    ) async {
       final value = AsyncValue<String>.error(
         Exception('Network Failure'),
         StackTrace.current,

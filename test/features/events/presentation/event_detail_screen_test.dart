@@ -11,37 +11,49 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _buildDetailApp({required String eventId, ProviderContainer? container}) {
-  final cont = container ??
+Widget _buildDetailApp({
+  required String eventId,
+  ProviderContainer? container,
+}) {
+  final cont =
+      container ??
       ProviderContainer(
         overrides: [
           cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
 
   return UncontrolledProviderScope(
     container: cont,
-    child: MaterialApp(
-      home: EventDetailScreen(eventId: eventId),
-    ),
+    child: MaterialApp(home: EventDetailScreen(eventId: eventId)),
   );
 }
 
 void main() {
   group('EventDetailScreen', () {
-    testWidgets('renders StatusBadge, 16:9 snapshot, and event details', (tester) async {
+    testWidgets('renders StatusBadge, 16:9 snapshot, and event details', (
+      tester,
+    ) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeSyncCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeSyncCameraRepository(),
+          ),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);
 
-      await tester.pumpWidget(_buildDetailApp(eventId: 'evt_001', container: container));
+      await tester.pumpWidget(
+        _buildDetailApp(eventId: 'evt_001', container: container),
+      );
       await tester.pumpAndSettle();
 
       // Status badge
@@ -52,17 +64,25 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('renders audit action log timeline in chronological order', (tester) async {
+    testWidgets('renders audit action log timeline in chronological order', (
+      tester,
+    ) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeSyncCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeSyncCameraRepository(),
+          ),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);
 
-      await tester.pumpWidget(_buildDetailApp(eventId: 'evt_003', container: container));
+      await tester.pumpWidget(
+        _buildDetailApp(eventId: 'evt_003', container: container),
+      );
       await tester.pumpAndSettle();
 
       // evt_003 has action audit trail (markedNeedsHelp, contactSelected)
@@ -71,46 +91,116 @@ void main() {
       expect(find.textContaining('Đã chọn liên hệ'), findsOneWidget);
     });
 
-    testWidgets('audit trail maps target IDs to real display names and distinguishes multiple contact attempts without mixing', (tester) async {
-      final mockRepo = FakeMultiContactEventRepository();
-      final container = ProviderContainer(
-        overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeSyncCameraRepository()),
-          eventRepositoryProvider.overrideWithValue(mockRepo),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
-        ],
-      );
-      addTearDown(container.dispose);
+    testWidgets(
+      'audit trail maps target IDs to real display names and distinguishes multiple contact attempts without mixing',
+      (tester) async {
+        final mockRepo = FakeMultiContactEventRepository();
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(
+              FakeSyncCameraRepository(),
+            ),
+            eventRepositoryProvider.overrideWithValue(mockRepo),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      await tester.pumpWidget(_buildDetailApp(eventId: 'evt_multi_contact', container: container));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _buildDetailApp(eventId: 'evt_multi_contact', container: container),
+        );
+        await tester.pumpAndSettle();
 
-      // 1. Verify real display name mapping instead of raw IDs
-      // 'user_minh_anh' maps to 'Nguyễn Minh Anh'
-      expect(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'), findsOneWidget);
-      expect(find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'), findsOneWidget);
-      expect(find.text('Chưa liên lạc được với Nguyễn Minh Anh'), findsOneWidget);
+        // 1. Verify real display name mapping instead of raw IDs
+        // 'user_minh_anh' maps to 'Nguyễn Minh Anh'
+        expect(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'), findsOneWidget);
+        expect(
+          find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Chưa liên lạc được với Nguyễn Minh Anh'),
+          findsOneWidget,
+        );
 
-      // '115' maps to 'Cấp cứu 115'
-      expect(find.text('Đã chọn liên hệ: Cấp cứu 115'), findsOneWidget);
-      expect(find.text('Đã mở ứng dụng gọi điện cho Cấp cứu 115'), findsOneWidget);
-      expect(find.text('Đã liên lạc thành công với Cấp cứu 115'), findsOneWidget);
+        // '115' maps to 'Cấp cứu 115'
+        expect(find.text('Đã chọn liên hệ: Cấp cứu 115'), findsOneWidget);
+        expect(
+          find.text('Đã mở ứng dụng gọi điện cho Cấp cứu 115'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Đã liên lạc thành công với Cấp cứu 115'),
+          findsOneWidget,
+        );
 
-      // Raw IDs should NOT be exposed on the UI
-      expect(find.textContaining('user_minh_anh'), findsNothing);
-    });
+        // Raw IDs should NOT be exposed on the UI
+        expect(find.textContaining('user_minh_anh'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'asserts physical vertical position ordering (chronological Y-coordinates) of audit trail items',
+      (tester) async {
+        final mockRepo = FakeMultiContactEventRepository();
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(
+              FakeSyncCameraRepository(),
+            ),
+            eventRepositoryProvider.overrideWithValue(mockRepo),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildDetailApp(eventId: 'evt_multi_contact', container: container),
+        );
+        await tester.pumpAndSettle();
+
+        final pos1 = tester
+            .getTopLeft(find.text('Đã chọn liên hệ: Nguyễn Minh Anh'))
+            .dy;
+        final pos2 = tester
+            .getTopLeft(
+              find.text('Đã mở ứng dụng gọi điện cho Nguyễn Minh Anh'),
+            )
+            .dy;
+        final pos3 = tester
+            .getTopLeft(find.text('Chưa liên lạc được với Nguyễn Minh Anh'))
+            .dy;
+        final pos4 = tester
+            .getTopLeft(find.text('Đã chọn liên hệ: Cấp cứu 115'))
+            .dy;
+
+        expect(pos1, lessThan(pos2));
+        expect(pos2, lessThan(pos3));
+        expect(pos3, lessThan(pos4));
+      },
+    );
 
     testWidgets('shows empty state for non-existent event', (tester) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeSyncCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeSyncCameraRepository(),
+          ),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);
 
-      await tester.pumpWidget(_buildDetailApp(eventId: 'evt_unknown', container: container));
+      await tester.pumpWidget(
+        _buildDetailApp(eventId: 'evt_unknown', container: container),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Không tìm thấy sự kiện'), findsOneWidget);

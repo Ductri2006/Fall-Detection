@@ -12,12 +12,15 @@ import 'package:go_router/go_router.dart';
 String? _lastNavigatedPath;
 
 Widget _buildHistoryApp({ProviderContainer? container}) {
-  final cont = container ??
+  final cont =
+      container ??
       ProviderContainer(
         overrides: [
           cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
 
@@ -51,7 +54,9 @@ void main() {
   });
 
   group('EventHistoryScreen', () {
-    testWidgets('renders filter tabs: Tất cả, Cần hỗ trợ, An toàn, Báo giả', (tester) async {
+    testWidgets('renders filter tabs: Tất cả, Cần hỗ trợ, An toàn, Báo giả', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildHistoryApp());
       await tester.pumpAndSettle();
 
@@ -113,21 +118,26 @@ void main() {
       expect(_lastNavigatedPath, '/events/evt_001');
     });
 
-    testWidgets('displays Chưa đủ dữ liệu for false-alarm rate when zero resolved events exist', (tester) async {
-      final mockRepo = FakeZeroResolvedEventsRepository();
-      final container = ProviderContainer(
-        overrides: [
-          cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
-          eventRepositoryProvider.overrideWithValue(mockRepo),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
-        ],
-      );
+    testWidgets(
+      'displays Chưa đủ dữ liệu for false-alarm rate when zero resolved events exist',
+      (tester) async {
+        final mockRepo = FakeZeroResolvedEventsRepository();
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
+            eventRepositoryProvider.overrideWithValue(mockRepo),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+          ],
+        );
 
-      await tester.pumpWidget(_buildHistoryApp(container: container));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildHistoryApp(container: container));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Tỷ lệ báo giả: Chưa đủ dữ liệu'), findsOneWidget);
-    });
+        expect(find.text('Tỷ lệ báo giả: Chưa đủ dữ liệu'), findsOneWidget);
+      },
+    );
   });
 }
 

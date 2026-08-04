@@ -23,7 +23,9 @@ class EventController extends Notifier<Set<String>> {
   Future<FallEvent> confirmSafeFromPending(String eventId, String actorId) {
     return _runAction(
       eventId,
-      () => ref.read(eventRepositoryProvider).confirmSafeFromPending(eventId, actorId),
+      () => ref
+          .read(eventRepositoryProvider)
+          .confirmSafeFromPending(eventId, actorId),
     );
   }
 
@@ -50,21 +52,35 @@ class EventController extends Notifier<Set<String>> {
   Future<FallEvent> confirmSafeAfterHelp(String eventId, String actorId) {
     return _runAction(
       eventId,
-      () => ref.read(eventRepositoryProvider).confirmSafeAfterHelp(eventId, actorId),
+      () => ref
+          .read(eventRepositoryProvider)
+          .confirmSafeAfterHelp(eventId, actorId),
     );
   }
 
-  Future<void> recordContactSelected(String eventId, String actorId, String target) {
+  Future<void> recordContactSelected(
+    String eventId,
+    String actorId,
+    String target,
+  ) {
     return _runAction(
       eventId,
-      () => ref.read(eventRepositoryProvider).recordContactSelected(eventId, actorId, target),
+      () => ref
+          .read(eventRepositoryProvider)
+          .recordContactSelected(eventId, actorId, target),
     );
   }
 
-  Future<void> recordDialerOpened(String eventId, String actorId, String target) {
+  Future<void> recordDialerOpened(
+    String eventId,
+    String actorId,
+    String target,
+  ) {
     return _runAction(
       eventId,
-      () => ref.read(eventRepositoryProvider).recordDialerOpened(eventId, actorId, target),
+      () => ref
+          .read(eventRepositoryProvider)
+          .recordDialerOpened(eventId, actorId, target),
     );
   }
 
@@ -85,7 +101,9 @@ class EventController extends Notifier<Set<String>> {
   Future<FallEvent> undoDirectConfirmedSafe(String eventId, String actorId) {
     return _runAction(
       eventId,
-      () => ref.read(eventRepositoryProvider).undoDirectConfirmedSafe(eventId, actorId),
+      () => ref
+          .read(eventRepositoryProvider)
+          .undoDirectConfirmedSafe(eventId, actorId),
     );
   }
 }

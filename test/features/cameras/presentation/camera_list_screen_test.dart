@@ -13,12 +13,15 @@ import 'package:go_router/go_router.dart';
 String? _lastNavigatedPath;
 
 Widget _buildTestApp({ProviderContainer? container}) {
-  final cont = container ??
+  final cont =
+      container ??
       ProviderContainer(
         overrides: [
           cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
 
@@ -62,7 +65,9 @@ void main() {
       expect(find.text('Camera cầu thang'), findsOneWidget);
     });
 
-    testWidgets('shows restricted zone badge and explicit offline copy', (tester) async {
+    testWidgets('shows restricted zone badge and explicit offline copy', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildTestApp());
       await tester.pumpAndSettle();
 
@@ -77,7 +82,9 @@ void main() {
     testWidgets('shows empty state when camera list is empty', (tester) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeEmptyCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeEmptyCameraRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -89,10 +96,14 @@ void main() {
       expect(find.textContaining('kỹ thuật'), findsOneWidget);
     });
 
-    testWidgets('shows error state with retry button on repository error', (tester) async {
+    testWidgets('shows error state with retry button on repository error', (
+      tester,
+    ) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeErrorCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeErrorCameraRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -104,10 +115,14 @@ void main() {
       expect(find.text('Thử lại'), findsOneWidget);
     });
 
-    testWidgets('shows loading state while cameras are loading', (tester) async {
+    testWidgets('shows loading state while cameras are loading', (
+      tester,
+    ) async {
       final container = ProviderContainer(
         overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeLoadingCameraRepository()),
+          cameraRepositoryProvider.overrideWithValue(
+            FakeLoadingCameraRepository(),
+          ),
         ],
       );
       addTearDown(container.dispose);

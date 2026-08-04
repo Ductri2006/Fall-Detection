@@ -14,11 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 class LiveViewScreen extends ConsumerWidget {
-  const LiveViewScreen({
-    required this.cameraId,
-    this.eventId,
-    super.key,
-  });
+  const LiveViewScreen({required this.cameraId, this.eventId, super.key});
 
   final String cameraId;
   final String? eventId;
@@ -59,7 +55,9 @@ class LiveViewScreen extends ConsumerWidget {
 
                 // 2. 16:9 Viewport area
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x2,
+                  ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                     child: AspectRatio(
@@ -84,8 +82,9 @@ class LiveViewScreen extends ConsumerWidget {
                                   color: AppColors.amberSurface,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: AppColors.amberAccent
-                                        .withValues(alpha: 0.5),
+                                    color: AppColors.amberAccent.withValues(
+                                      alpha: 0.5,
+                                    ),
                                   ),
                                 ),
                                 child: const Row(
@@ -127,7 +126,9 @@ class LiveViewScreen extends ConsumerWidget {
 
                 // 4. Action region for Decision Cards
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x2,
+                  ),
                   child: SizedBox(
                     key: const Key('decision_cards_region'),
                     width: double.infinity,
@@ -162,7 +163,9 @@ class LiveViewScreen extends ConsumerWidget {
     }
 
     // 2. Otherwise check if there is a pending event for this camera
-    final pendingForCam = ref.watch(pendingEventForCameraProvider(cameraId)).value;
+    final pendingForCam = ref
+        .watch(pendingEventForCameraProvider(cameraId))
+        .value;
     if (pendingForCam != null) {
       return DecisionCards(event: pendingForCam);
     }
@@ -182,10 +185,7 @@ class LiveViewScreen extends ConsumerWidget {
           Expanded(
             child: Text(
               'Hệ thống đang giám sát trực tiếp. Không có cảnh báo té ngã cần xử lý.',
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -204,7 +204,8 @@ class _ActiveEventStrip extends StatelessWidget {
     return eventAsync.when(
       data: (event) {
         if (event == null) return const SizedBox.shrink();
-        final isActive = event.status == FallEventStatus.pending ||
+        final isActive =
+            event.status == FallEventStatus.pending ||
             event.status == FallEventStatus.needsHelp;
         if (!isActive) return const SizedBox.shrink();
 
@@ -215,10 +216,7 @@ class _ActiveEventStrip extends StatelessWidget {
             AppSpacing.x2,
             AppSpacing.x2,
           ),
-          child: ActiveAlertBanner(
-            event: event,
-            onPressed: () {},
-          ),
+          child: ActiveAlertBanner(event: event, onPressed: () {}),
         );
       },
       loading: () => const SizedBox.shrink(),
@@ -228,10 +226,7 @@ class _ActiveEventStrip extends StatelessWidget {
 }
 
 class _ConnectionStatusBar extends StatelessWidget {
-  const _ConnectionStatusBar({
-    required this.camera,
-    required this.onRetry,
-  });
+  const _ConnectionStatusBar({required this.camera, required this.onRetry});
 
   final Camera camera;
   final VoidCallback onRetry;

@@ -14,10 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 class EventDetailScreen extends ConsumerWidget {
-  const EventDetailScreen({
-    required this.eventId,
-    super.key,
-  });
+  const EventDetailScreen({required this.eventId, super.key});
 
   final String eventId;
 
@@ -27,9 +24,7 @@ class EventDetailScreen extends ConsumerWidget {
     final actionsAsync = ref.watch(eventActionsProvider(eventId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Chi tiết sự kiện'),
-      ),
+      appBar: AppBar(title: const Text('Chi tiết sự kiện')),
       body: AppAsyncView<FallEvent?>(
         value: eventAsync,
         onRetry: () => ref.invalidate(eventByIdProvider(eventId)),
@@ -120,7 +115,9 @@ class EventDetailScreen extends ConsumerWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryTeal.withValues(alpha: 0.1),
+                                color: AppColors.primaryTeal.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(

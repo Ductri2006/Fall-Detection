@@ -13,12 +13,15 @@ Widget _buildLiveViewApp({
   String? eventId,
   ProviderContainer? container,
 }) {
-  final cont = container ??
+  final cont =
+      container ??
       ProviderContainer(
         overrides: [
           cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
           eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
         ],
       );
 
@@ -41,15 +44,18 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('offline camera shows Mất kết nối, latest snapshot time and Thử lại', (tester) async {
-      await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_03'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'offline camera shows Mất kết nối, latest snapshot time and Thử lại',
+      (tester) async {
+        await tester.pumpWidget(_buildLiveViewApp(cameraId: 'cam_03'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Camera cầu thang'), findsOneWidget);
-      expect(find.text('Mất kết nối'), findsWidgets);
-      expect(find.text('Thử lại'), findsOneWidget);
-      expect(find.textContaining('Snapshot gần nhất:'), findsOneWidget);
-    });
+        expect(find.text('Camera cầu thang'), findsOneWidget);
+        expect(find.text('Mất kết nối'), findsWidgets);
+        expect(find.text('Thử lại'), findsOneWidget);
+        expect(find.textContaining('Snapshot gần nhất:'), findsOneWidget);
+      },
+    );
 
     testWidgets('active event displays alert strip at top', (tester) async {
       await tester.pumpWidget(
@@ -68,27 +74,36 @@ void main() {
       expect(find.text('Không tìm thấy camera'), findsOneWidget);
     });
 
-    testWidgets('connecting state renders progress indicator with stable layout without overflow', (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          cameraRepositoryProvider.overrideWithValue(FakeLoadingCameraRepository()),
-          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-          householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
-        ],
-      );
-      addTearDown(container.dispose);
+    testWidgets(
+      'connecting state renders progress indicator with stable layout without overflow',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(
+              FakeLoadingCameraRepository(),
+            ),
+            eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      await tester.pumpWidget(
-        _buildLiveViewApp(cameraId: 'cam_01', container: container),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          _buildLiveViewApp(cameraId: 'cam_01', container: container),
+        );
+        await tester.pump();
 
-      // Assert progress indicator is rendered without layout overflow
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        // Assert progress indicator is rendered without layout overflow
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('renders DecisionCards when camera has pending event', (tester) async {
+    testWidgets('renders DecisionCards when camera has pending event', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildLiveViewApp(cameraId: 'cam_02', eventId: 'evt_001'),
       );

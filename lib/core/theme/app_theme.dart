@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primaryTeal,
-      brightness: Brightness.light,
-      surface: AppColors.surface,
-    ).copyWith(
-      primary: AppColors.primaryAction,
-      onPrimary: Colors.white,
-      error: AppColors.redAccent,
-      onError: Colors.white,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primaryTeal,
+          brightness: Brightness.light,
+          surface: AppColors.surface,
+        ).copyWith(
+          primary: AppColors.primaryAction,
+          onPrimary: Colors.white,
+          error: AppColors.redAccent,
+          onError: Colors.white,
+        );
 
     return ThemeData(
       useMaterial3: true,

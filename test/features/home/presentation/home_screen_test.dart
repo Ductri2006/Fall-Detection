@@ -19,10 +19,7 @@ Widget _buildTestApp() {
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const HomeScreen(),
-      ),
+      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: '/cameras',
         builder: (context, state) {
@@ -59,83 +56,70 @@ void main() {
   });
 
   group('HomeScreen', () {
-    testWidgets(
-      'renders ActiveAlertBanner when active events exist',
-      (tester) async {
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+    testWidgets('renders ActiveAlertBanner when active events exist', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ActiveAlertBanner), findsOneWidget);
-      },
-    );
+      expect(find.byType(ActiveAlertBanner), findsOneWidget);
+    });
 
-    testWidgets(
-      'needsHelp sorts above pending and shows Xử lý khẩn cấp',
-      (tester) async {
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+    testWidgets('needsHelp sorts above pending and shows Xử lý khẩn cấp', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        // The banner should show needsHelp event (evt_003, Cầu thang)
-        // because activeEventsProvider sorts needsHelp above pending.
-        expect(
-          find.text('Đang cần hỗ trợ tại Cầu thang'),
-          findsOneWidget,
-        );
-        expect(find.text('Xử lý khẩn cấp'), findsOneWidget);
-      },
-    );
+      // The banner should show needsHelp event (evt_003, Cầu thang)
+      // because activeEventsProvider sorts needsHelp above pending.
+      expect(find.text('Đang cần hỗ trợ tại Cầu thang'), findsOneWidget);
+      expect(find.text('Xử lý khẩn cấp'), findsOneWidget);
+    });
 
-    testWidgets(
-      'health summary says camera count and names offline cameras',
-      (tester) async {
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+    testWidgets('health summary says camera count and names offline cameras', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        // Mock data: 5 cameras, 4 online, 1 offline (cam_03, Cầu thang)
-        expect(find.text('4/5 camera hoạt động'), findsOneWidget);
-        expect(
-          find.textContaining('1 camera mất kết nối'),
-          findsOneWidget,
-        );
-        expect(find.textContaining('Cầu thang'), findsWidgets);
-      },
-    );
+      // Mock data: 5 cameras, 4 online, 1 offline (cam_03, Cầu thang)
+      expect(find.text('4/5 camera hoạt động'), findsOneWidget);
+      expect(find.textContaining('1 camera mất kết nối'), findsOneWidget);
+      expect(find.textContaining('Cầu thang'), findsWidgets);
+    });
 
-    testWidgets(
-      'offline camera card is explicit with Mất kết nối',
-      (tester) async {
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+    testWidgets('offline camera card is explicit with Mất kết nối', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        // There should be CameraCard widgets rendered
-        expect(find.byType(CameraCard), findsWidgets);
+      // There should be CameraCard widgets rendered
+      expect(find.byType(CameraCard), findsWidgets);
 
-        // Scroll down to find the offline camera text
-        await tester.scrollUntilVisible(
-          find.text('Mất kết nối'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text('Mất kết nối'), findsWidgets);
-      },
-    );
+      // Scroll down to find the offline camera text
+      await tester.scrollUntilVisible(
+        find.text('Mất kết nối'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Mất kết nối'), findsWidgets);
+    });
 
-    testWidgets(
-      'narrow width (320) renders without overflow',
-      (tester) async {
-        tester.view.physicalSize = const Size(320, 800);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets('narrow width (320) renders without overflow', (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        // Should render without overflow exceptions.
-        // Verify the home screen scaffold is present.
-        expect(find.text('Warm Guardian'), findsOneWidget);
-      },
-    );
+      // Should render without overflow exceptions.
+      // Verify the home screen scaffold is present.
+      expect(find.text('Warm Guardian'), findsOneWidget);
+    });
 
     testWidgets(
       'tapping banner routes to Live View with cameraId and eventId',
@@ -147,28 +131,22 @@ void main() {
         await tester.tap(find.byType(ActiveAlertBanner));
         await tester.pumpAndSettle();
 
-        expect(
-          _lastNavigatedPath,
-          '/cameras/cam_03/live?eventId=evt_003',
-        );
+        expect(_lastNavigatedPath, '/cameras/cam_03/live?eventId=evt_003');
       },
     );
 
-    testWidgets(
-      'tapping Xem tất cả routes to /cameras',
-      (tester) async {
-        await tester.pumpWidget(_buildTestApp());
-        await tester.pumpAndSettle();
+    testWidgets('tapping Xem tất cả routes to /cameras', (tester) async {
+      await tester.pumpWidget(_buildTestApp());
+      await tester.pumpAndSettle();
 
-        final seeAllFinder = find.text('Xem tất cả');
-        expect(seeAllFinder, findsOneWidget);
+      final seeAllFinder = find.text('Xem tất cả');
+      expect(seeAllFinder, findsOneWidget);
 
-        await tester.tap(seeAllFinder);
-        await tester.pumpAndSettle();
+      await tester.tap(seeAllFinder);
+      await tester.pumpAndSettle();
 
-        expect(_lastNavigatedPath, '/cameras');
-      },
-    );
+      expect(_lastNavigatedPath, '/cameras');
+    });
 
     testWidgets(
       'health summary joins multiple offline camera zone names with commas',
@@ -178,7 +156,9 @@ void main() {
           overrides: [
             cameraRepositoryProvider.overrideWithValue(mockRepo),
             eventRepositoryProvider.overrideWithValue(MockEventRepository()),
-            householdRepositoryProvider.overrideWithValue(MockHouseholdRepository()),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -186,9 +166,7 @@ void main() {
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
-            child: MaterialApp(
-              home: const HomeScreen(),
-            ),
+            child: MaterialApp(home: const HomeScreen()),
           ),
         );
         await tester.pumpAndSettle();
@@ -250,4 +228,3 @@ class FakeMultipleOfflineCameraRepository extends MockCameraRepository {
     ];
   }
 }
-

@@ -104,7 +104,9 @@ void main() {
       expect(find.text('Khu vực nguy hiểm'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
-          (widget) => widget is Semantics && widget.properties.label == 'Khu vực nguy hiểm',
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == 'Khu vực nguy hiểm',
         ),
         findsOneWidget,
       );
