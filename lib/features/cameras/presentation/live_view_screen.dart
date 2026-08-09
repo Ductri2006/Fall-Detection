@@ -248,51 +248,100 @@ class _ConnectionStatusBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.controlRadius),
           border: Border.all(color: AppColors.graySurface),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isOnline ? AppColors.greenAccent : AppColors.grayAccent,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.x1),
-            Text(
-              isOnline ? 'Đang trực tiếp' : 'Mất kết nối',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isOnline ? AppColors.greenInk : AppColors.grayInk,
-              ),
-            ),
-            const Spacer(),
-            if (!isOnline) ...[
-              if (camera.lastSnapshotAt != null)
-                Flexible(
-                  child: Text(
-                    'Snapshot gần nhất: ${timeFormat.format(camera.lastSnapshotAt!)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final useStackedLayout =
+                constraints.maxWidth < 280 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.5;
+
+            if (useStackedLayout && !isOnline) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _StatusLabel(isOnline: isOnline),
+                  if (camera.lastSnapshotAt != null) ...[
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(
+                      'Snapshot gần nhất: ${timeFormat.format(camera.lastSnapshotAt!.toLocal())}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
+                  ],
+                  const SizedBox(height: AppSpacing.x1),
+                  OutlinedButton(
+                    onPressed: onRetry,
+                    child: const Text('Thử lại'),
                   ),
-                ),
-              const SizedBox(width: AppSpacing.x1),
-              OutlinedButton(
-                onPressed: onRetry,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: const Text('Thử lại'),
-              ),
-            ],
-          ],
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(child: _StatusLabel(isOnline: isOnline)),
+                if (!isOnline) ...[
+                  if (camera.lastSnapshotAt != null)
+                    Flexible(
+                      child: Text(
+                        'Snapshot gần nhất: ${timeFormat.format(camera.lastSnapshotAt!.toLocal())}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  const SizedBox(width: AppSpacing.x1),
+                  OutlinedButton(
+                    onPressed: onRetry,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    child: const Text('Thử lại'),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+class _StatusLabel extends StatelessWidget {
+  const _StatusLabel({required this.isOnline});
+
+  final bool isOnline;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isOnline ? AppColors.greenAccent : AppColors.grayAccent,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.x1),
+        Flexible(
+          child: Text(
+            isOnline ? 'Đang trực tiếp' : 'Mất kết nối',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isOnline ? AppColors.greenInk : AppColors.grayInk,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

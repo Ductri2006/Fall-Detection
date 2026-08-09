@@ -5,6 +5,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('wraps status labels at 320dp and text scale 2.0', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 234,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                StatusBadge(status: FallEventStatus.pending),
+                StatusBadge(status: FallEventStatus.needsHelp),
+                StatusBadge(status: FallEventStatus.confirmedSafe),
+                StatusBadge(status: FallEventStatus.falseAlarm),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Đã xác nhận an toàn'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'StatusBadge exposes status text and icon semantics for all statuses',
     (tester) async {

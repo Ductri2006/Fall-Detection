@@ -60,26 +60,7 @@ class EventDetailScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                event.zoneName,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                            StatusBadge(
-                              status: event.status,
-                              reviewContext:
-                                  event.status == FallEventStatus.pending,
-                            ),
-                          ],
-                        ),
+                        _ResponsiveDetailHeader(event: event),
                         const SizedBox(height: 6),
                         cameraAsync.when(
                           data: (cam) => Text(
@@ -93,43 +74,11 @@ class EventDetailScreen extends ConsumerWidget {
                           error: (_, _) => const Text('Camera'),
                         ),
                         const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.access_time_rounded,
-                              size: 14,
-                              color: AppColors.grayAccent,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              dateFormat.format(event.timestamp),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryTeal.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                'Độ tin cậy: $confidencePct%',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryTeal,
-                                ),
-                              ),
-                            ),
-                          ],
+                        _ResponsiveDetailMetadata(
+                          timestamp: dateFormat.format(
+                            event.timestamp.toLocal(),
+                          ),
+                          confidencePct: confidencePct,
                         ),
                       ],
                     ),
@@ -296,7 +245,7 @@ class _AuditActionTile extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Thực hiện bởi: ${action.actorId} • ${timeFormat.format(action.timestamp)}',
+                  'Thực hiện bởi: ${action.actorId} • ${timeFormat.format(action.timestamp.toLocal())}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -307,6 +256,119 @@ class _AuditActionTile extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ResponsiveDetailHeader extends StatelessWidget {
+  const _ResponsiveDetailHeader({required this.event});
+
+  final FallEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final zoneName = Text(
+      event.zoneName,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    );
+    final badge = StatusBadge(
+      status: event.status,
+      reviewContext: event.status == FallEventStatus.pending,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < 360 ||
+            MediaQuery.textScalerOf(context).scale(18) >= 27;
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [zoneName, const SizedBox(height: 8), badge],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: zoneName),
+            const SizedBox(width: 8),
+            badge,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ResponsiveDetailMetadata extends StatelessWidget {
+  const _ResponsiveDetailMetadata({
+    required this.timestamp,
+    required this.confidencePct,
+  });
+
+  final String timestamp;
+  final int confidencePct;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.access_time_rounded,
+          size: 14,
+          color: AppColors.grayAccent,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            timestamp,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+    final confidence = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTeal.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        'Độ tin cậy: $confidencePct%',
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primaryTeal,
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < 360 ||
+            MediaQuery.textScalerOf(context).scale(13) >= 19.5;
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [time, const SizedBox(height: 8), confidence],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: time),
+            const SizedBox(width: 8),
+            confidence,
+          ],
+        );
+      },
     );
   }
 }

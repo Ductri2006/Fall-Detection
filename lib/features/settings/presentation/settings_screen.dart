@@ -125,6 +125,11 @@ class SettingsScreen extends ConsumerWidget {
               value: membersAsync,
               onRetry: () => ref.invalidate(householdMembersProvider),
               builder: (members) {
+                if (members.isEmpty) {
+                  return const _EmptySettingsCard(
+                    message: 'Chưa có thành viên hộ gia đình.',
+                  );
+                }
                 return Card(
                   elevation: 0,
                   margin: EdgeInsets.zero,
@@ -204,6 +209,11 @@ class SettingsScreen extends ConsumerWidget {
             AppAsyncView<List<HouseholdMember>>(
               value: membersAsync,
               builder: (members) {
+                if (members.isEmpty) {
+                  return const _EmptySettingsCard(
+                    message: 'Chưa có thành viên để cấu hình thông báo.',
+                  );
+                }
                 final currentMember = members.firstWhere(
                   (m) => m.userId == 'user_current',
                   orElse: () => members.first,
@@ -303,28 +313,38 @@ class SettingsScreen extends ConsumerWidget {
             // 4. Logout Section
             SizedBox(
               width: double.infinity,
-              height: 48,
-              child: OutlinedButton.icon(
+              child: OutlinedButton(
                 onPressed: () => _showLogoutConfirmation(context, ref),
-                icon: const Icon(
-                  Icons.logout_rounded,
-                  color: AppColors.redAccent,
-                ),
-                label: const Text(
-                  'Đăng xuất & Hủy liên kết hộ gia đình',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.redAccent,
-                  ),
-                ),
                 style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x2,
+                    vertical: AppSpacing.x1,
+                  ),
+                  minimumSize: const Size(0, 48),
                   side: const BorderSide(color: AppColors.redAccent),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(
                       AppSpacing.controlRadius,
                     ),
                   ),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.logout_rounded, color: AppColors.redAccent),
+                    SizedBox(width: AppSpacing.x1),
+                    Flexible(
+                      child: Text(
+                        'Đăng xuất & Hủy liên kết hộ gia đình',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.redAccent,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -345,21 +365,61 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
+    final titleWidget = Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    );
+    if (action == null) return titleWidget;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < 360 ||
+            MediaQuery.textScalerOf(context).scale(16) >= 24;
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [titleWidget, const SizedBox(height: 4), action!],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: titleWidget),
+            const SizedBox(width: AppSpacing.x1),
+            action!,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _EmptySettingsCard extends StatelessWidget {
+  const _EmptySettingsCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        side: const BorderSide(color: AppColors.graySurface),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.x2),
+        child: Text(
+          message,
+          style: const TextStyle(color: AppColors.textSecondary),
         ),
-        ?action,
-      ],
+      ),
     );
   }
 }

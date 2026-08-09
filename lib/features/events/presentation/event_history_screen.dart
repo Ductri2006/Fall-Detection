@@ -10,13 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-enum EventHistoryFilter {
+enum EventHistoryStatusFilter {
   all('Tất cả'),
   needsHelp('Cần hỗ trợ'),
   safe('An toàn'),
   falseAlarm('Báo giả');
 
-  const EventHistoryFilter(this.label);
+  const EventHistoryStatusFilter(this.label);
   final String label;
 }
 
@@ -28,7 +28,7 @@ class EventHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
-  EventHistoryFilter _selectedFilter = EventHistoryFilter.all;
+  EventHistoryStatusFilter _selectedFilter = EventHistoryStatusFilter.all;
   String _searchQuery = '';
   final _searchController = TextEditingController();
 
@@ -41,11 +41,11 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
   List<FallEvent> _filterEvents(List<FallEvent> events) {
     return events.where((event) {
       // 1. Status Filter
-      if (_selectedFilter == EventHistoryFilter.needsHelp) {
+      if (_selectedFilter == EventHistoryStatusFilter.needsHelp) {
         if (event.status != FallEventStatus.needsHelp) return false;
-      } else if (_selectedFilter == EventHistoryFilter.safe) {
+      } else if (_selectedFilter == EventHistoryStatusFilter.safe) {
         if (event.status != FallEventStatus.confirmedSafe) return false;
-      } else if (_selectedFilter == EventHistoryFilter.falseAlarm) {
+      } else if (_selectedFilter == EventHistoryStatusFilter.falseAlarm) {
         if (event.status != FallEventStatus.falseAlarm) return false;
       }
 
@@ -117,7 +117,7 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
             child: Row(
-              children: EventHistoryFilter.values.map((filter) {
+              children: EventHistoryStatusFilter.values.map((filter) {
                 final isSelected = filter == _selectedFilter;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -176,12 +176,14 @@ class _EventHistoryScreenState extends ConsumerState<EventHistoryScreen> {
                       color: AppColors.grayInk,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Tỷ lệ báo giả: $rateText',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.grayInk,
+                    Expanded(
+                      child: Text(
+                        'Tỷ lệ báo giả: $rateText',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.grayInk,
+                        ),
                       ),
                     ),
                   ],
@@ -256,57 +258,122 @@ class _EventHistoryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      event.zoneName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  StatusBadge(
-                    status: event.status,
-                    reviewContext: event.status == FallEventStatus.pending,
-                  ),
-                ],
-              ),
+              _ResponsiveEventHeader(event: event),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.access_time_rounded,
-                    size: 14,
-                    color: AppColors.grayAccent,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    dateFormat.format(event.timestamp),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Độ tin cậy: $confidencePct%',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+              _ResponsiveEventMetadata(
+                timestamp: dateFormat.format(event.timestamp.toLocal()),
+                confidencePct: confidencePct,
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ResponsiveEventHeader extends StatelessWidget {
+  const _ResponsiveEventHeader({required this.event});
+
+  final FallEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final zoneName = Text(
+      event.zoneName,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    );
+    final badge = StatusBadge(
+      status: event.status,
+      reviewContext: event.status == FallEventStatus.pending,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < 360 ||
+            MediaQuery.textScalerOf(context).scale(16) >= 24;
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [zoneName, const SizedBox(height: 8), badge],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: zoneName),
+            const SizedBox(width: 8),
+            badge,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ResponsiveEventMetadata extends StatelessWidget {
+  const _ResponsiveEventMetadata({
+    required this.timestamp,
+    required this.confidencePct,
+  });
+
+  final String timestamp;
+  final int confidencePct;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.access_time_rounded,
+          size: 14,
+          color: AppColors.grayAccent,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            timestamp,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+    final confidence = Text(
+      'Độ tin cậy: $confidencePct%',
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textSecondary,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < 360 ||
+            MediaQuery.textScalerOf(context).scale(12) >= 18;
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [time, const SizedBox(height: 4), confidence],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: time),
+            const SizedBox(width: 8),
+            confidence,
+          ],
+        );
+      },
     );
   }
 }

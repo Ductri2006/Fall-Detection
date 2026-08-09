@@ -12,6 +12,7 @@ Widget _buildLiveViewApp({
   required String cameraId,
   String? eventId,
   ProviderContainer? container,
+  double textScale = 1,
 }) {
   final cont =
       container ??
@@ -28,7 +29,10 @@ Widget _buildLiveViewApp({
   return UncontrolledProviderScope(
     container: cont,
     child: MaterialApp(
-      home: LiveViewScreen(cameraId: cameraId, eventId: eventId),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: LiveViewScreen(cameraId: cameraId, eventId: eventId),
+      ),
     ),
   );
 }
@@ -114,7 +118,73 @@ void main() {
       expect(find.text('Người thân an toàn'), findsOneWidget);
       expect(find.text('Đây là báo giả'), findsOneWidget);
     });
+
+    testWidgets('offline UTC 07:28 is displayed as Asia/Saigon 14:28', (
+      tester,
+    ) async {
+      expect(
+        DateTime.utc(2026, 8, 2, 7, 28).toLocal().timeZoneOffset,
+        const Duration(hours: 7),
+        reason: 'This regression test must run in the Asia/Saigon timezone.',
+      );
+      final camera = Camera(
+        cameraId: 'cam_timezone',
+        name: 'Camera timezone',
+        zoneId: 'zone_timezone',
+        zoneName: 'Timezone',
+        isRestrictedZone: false,
+        status: CameraStatus.offline,
+        lastSnapshotAt: DateTime.utc(2026, 8, 2, 7, 28),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(
+            FakeSingleCameraRepository(camera),
+          ),
+          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        _buildLiveViewApp(cameraId: camera.cameraId, container: container),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('14:28'), findsOneWidget);
+    });
+
+    testWidgets('supports 320dp and text scale 2.0 without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _buildLiveViewApp(cameraId: 'cam_03', textScale: 2),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LiveViewScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
+}
+
+class FakeSingleCameraRepository extends MockCameraRepository {
+  FakeSingleCameraRepository(this.camera);
+
+  final Camera camera;
+
+  @override
+  Stream<List<Camera>> watchCameras() async* {
+    yield [camera];
+  }
 }
 
 class FakeLoadingCameraRepository extends MockCameraRepository {

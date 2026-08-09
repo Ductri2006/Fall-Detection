@@ -127,4 +127,69 @@ void main() {
       expect(dotDecoration.color, isNot(AppColors.greenAccent));
     },
   );
+
+  testWidgets('CameraCard displays UTC 07:29 as Asia/Saigon 14:29', (
+    tester,
+  ) async {
+    expect(
+      DateTime.utc(2026, 8, 2, 7, 29).toLocal().timeZoneOffset,
+      const Duration(hours: 7),
+      reason: 'This regression test must run in the Asia/Saigon timezone.',
+    );
+    final camera = Camera(
+      cameraId: 'cam_timezone',
+      name: 'Camera timezone',
+      zoneId: 'zone_timezone',
+      zoneName: 'Timezone',
+      isRestrictedZone: false,
+      status: CameraStatus.online,
+      lastSnapshotAt: DateTime.utc(2026, 8, 2, 7, 29),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CameraCard(camera: camera, onTap: () {}),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('14:29'), findsOneWidget);
+  });
+
+  testWidgets('CameraCard does not overflow at 320dp and text scale 2.0', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final camera = Camera(
+      cameraId: 'cam_accessibility',
+      name: 'Camera phong khach voi ten rat dai',
+      zoneId: 'zone_living',
+      zoneName: 'Phong khach',
+      isRestrictedZone: false,
+      status: CameraStatus.offline,
+      lastSnapshotAt: DateTime(2026, 8, 2, 14, 28),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 800),
+            devicePixelRatio: 1,
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: CameraCard(camera: camera, onTap: () {}),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }

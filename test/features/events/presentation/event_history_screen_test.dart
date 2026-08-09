@@ -54,6 +54,49 @@ void main() {
   });
 
   group('EventHistoryScreen', () {
+    testWidgets('displays UTC event time as Asia/Saigon local time', (
+      tester,
+    ) async {
+      expect(
+        DateTime.utc(2026, 8, 2, 7, 30).toLocal().timeZoneOffset,
+        const Duration(hours: 7),
+        reason: 'This regression test must run in the Asia/Saigon timezone.',
+      );
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(MockCameraRepository()),
+          eventRepositoryProvider.overrideWithValue(FakeUtcEventRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildHistoryApp(container: container));
+      await tester.pumpAndSettle();
+
+      expect(find.text('14:30 - 02/08/2026'), findsOneWidget);
+      expect(find.text('07:30 - 02/08/2026'), findsNothing);
+    });
+
+    testWidgets('renders without overflow at 320dp and text scale 2.0', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(_buildHistoryApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lịch sử sự kiện'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders filter tabs: Tất cả, Cần hỗ trợ, An toàn, Báo giả', (
       tester,
     ) async {
@@ -150,6 +193,24 @@ class FakeZeroResolvedEventsRepository extends MockEventRepository {
         cameraId: 'cam_01',
         zoneName: 'Phòng ngủ',
         timestamp: DateTime.now(),
+        confidence: 0.9,
+        verified: true,
+        snapshotAssetPath: 'assets/mock/bedroom.png',
+        status: FallEventStatus.pending,
+      ),
+    ];
+  }
+}
+
+class FakeUtcEventRepository extends MockEventRepository {
+  @override
+  Stream<List<FallEvent>> watchEvents() async* {
+    yield [
+      FallEvent(
+        eventId: 'evt_utc',
+        cameraId: 'cam_01',
+        zoneName: 'Phòng ngủ',
+        timestamp: DateTime.utc(2026, 8, 2, 7, 30),
         confidence: 0.9,
         verified: true,
         snapshotAssetPath: 'assets/mock/bedroom.png',

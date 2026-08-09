@@ -4,6 +4,7 @@ import 'package:fall_detection_app/app/app.dart';
 import 'package:fall_detection_app/app/bootstrap/app_providers.dart';
 import 'package:fall_detection_app/app/router/app_router.dart';
 import 'package:fall_detection_app/features/household/data/mock_household_repository.dart';
+import 'package:fall_detection_app/features/household/domain/household_member.dart';
 import 'package:fall_detection_app/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,16 +178,45 @@ void main() {
       },
     );
 
-    testWidgets(
-      'renders cleanly at text scale 2.0 with minimum touch targets',
-      (tester) async {
-        await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
-        await tester.pumpAndSettle();
+    testWidgets('renders without overflow at 320dp and text scale 2.0', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-        expect(find.text('Cài đặt'), findsOneWidget);
-        expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
-      },
-    );
+      await tester.pumpWidget(_buildSettingsApp(textScale: 2.0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cài đặt'), findsOneWidget);
+      expect(find.text('Nguyễn Đức Trí'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders stable empty states when household has no members', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(
+            EmptyHouseholdRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(_buildSettingsApp(container: container));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa có thành viên hộ gia đình.'), findsOneWidget);
+      expect(
+        find.text('Chưa có thành viên để cấu hình thông báo.'),
+        findsOneWidget,
+      );
+      expect(find.byType(SwitchListTile), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
 
@@ -212,5 +242,12 @@ class StreamableHouseholdRepository extends MockHouseholdRepository {
   Future<void> unlink() async {
     await super.unlink();
     _controller.add(false);
+  }
+}
+
+class EmptyHouseholdRepository extends MockHouseholdRepository {
+  @override
+  Stream<List<HouseholdMember>> watchMembers() async* {
+    yield const [];
   }
 }

@@ -35,6 +35,72 @@ Widget _buildDetailApp({
 
 void main() {
   group('EventDetailScreen', () {
+    testWidgets(
+      'displays UTC event and action times as Asia/Saigon local time',
+      (tester) async {
+        expect(
+          DateTime.utc(2026, 8, 2, 7, 30).toLocal().timeZoneOffset,
+          const Duration(hours: 7),
+          reason: 'This regression test must run in the Asia/Saigon timezone.',
+        );
+        final repository = FakeUtcDetailEventRepository();
+        final container = ProviderContainer(
+          overrides: [
+            cameraRepositoryProvider.overrideWithValue(
+              FakeSyncCameraRepository(),
+            ),
+            eventRepositoryProvider.overrideWithValue(repository),
+            householdRepositoryProvider.overrideWithValue(
+              MockHouseholdRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          _buildDetailApp(eventId: 'evt_utc_detail', container: container),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('14:30 - 02/08/2026'), findsOneWidget);
+        expect(find.textContaining('14:30:05 - 02/08/2026'), findsOneWidget);
+        expect(find.textContaining('07:30'), findsNothing);
+      },
+    );
+
+    testWidgets('renders without overflow at 320dp and text scale 2.0', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(
+            FakeSyncCameraRepository(),
+          ),
+          eventRepositoryProvider.overrideWithValue(
+            FakeMultiContactEventRepository(),
+          ),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        _buildDetailApp(eventId: 'evt_multi_contact', container: container),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chi tiết sự kiện'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders StatusBadge, 16:9 snapshot, and event details', (
       tester,
     ) async {
@@ -312,6 +378,37 @@ class FakeMultiContactEventRepository extends MockEventRepository {
   @override
   Stream<List<FallEventAction>> watchActions(String eventId) async* {
     if (eventId == 'evt_multi_contact') yield _actions;
+  }
+}
+
+class FakeUtcDetailEventRepository extends MockEventRepository {
+  final _event = FallEvent(
+    eventId: 'evt_utc_detail',
+    cameraId: 'cam_02',
+    zoneName: 'Phòng tắm',
+    timestamp: DateTime.utc(2026, 8, 2, 7, 30),
+    confidence: 0.95,
+    verified: true,
+    snapshotAssetPath: 'assets/mock/bathroom.png',
+    status: FallEventStatus.needsHelp,
+  );
+
+  @override
+  Stream<List<FallEvent>> watchEvents() async* {
+    yield [_event];
+  }
+
+  @override
+  Stream<List<FallEventAction>> watchActions(String eventId) async* {
+    yield [
+      FallEventAction(
+        actionId: 'action_utc',
+        eventId: _event.eventId,
+        type: FallEventActionType.markedNeedsHelp,
+        actorId: 'user_current',
+        timestamp: DateTime.utc(2026, 8, 2, 7, 30, 5),
+      ),
+    ];
   }
 }
 

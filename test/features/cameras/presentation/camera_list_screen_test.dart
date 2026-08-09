@@ -12,7 +12,7 @@ import 'package:go_router/go_router.dart';
 
 String? _lastNavigatedPath;
 
-Widget _buildTestApp({ProviderContainer? container}) {
+Widget _buildTestApp({ProviderContainer? container, double textScale = 1}) {
   final cont =
       container ??
       ProviderContainer(
@@ -45,7 +45,15 @@ Widget _buildTestApp({ProviderContainer? container}) {
 
   return UncontrolledProviderScope(
     container: cont,
-    child: MaterialApp.router(routerConfig: router),
+    child: MaterialApp.router(
+      routerConfig: router,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+    ),
   );
 }
 
@@ -141,6 +149,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_lastNavigatedPath, '/cameras/cam_01/live');
+    });
+
+    testWidgets('supports 320dp and text scale 2.0 without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(_buildTestApp(textScale: 2));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CameraCard), findsWidgets);
+      expect(tester.takeException(), isNull);
     });
   });
 }

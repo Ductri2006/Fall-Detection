@@ -178,7 +178,53 @@ void main() {
         );
       },
     );
+
+    testWidgets('offline state is data-driven for a non-stair zone', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          cameraRepositoryProvider.overrideWithValue(
+            FakeLivingRoomOfflineCameraRepository(),
+          ),
+          eventRepositoryProvider.overrideWithValue(MockEventRepository()),
+          householdRepositoryProvider.overrideWithValue(
+            MockHouseholdRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: HomeScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('0/1 camera hoạt động'), findsOneWidget);
+      expect(find.text('1 camera mất kết nối — Phòng khách'), findsOneWidget);
+      expect(find.text('Camera phòng khách'), findsOneWidget);
+      expect(find.text('Mất kết nối'), findsOneWidget);
+    });
   });
+}
+
+class FakeLivingRoomOfflineCameraRepository extends MockCameraRepository {
+  @override
+  Stream<List<Camera>> watchCameras() async* {
+    yield [
+      Camera(
+        cameraId: 'cam_living_offline',
+        name: 'Camera phòng khách',
+        zoneId: 'zone_living',
+        zoneName: 'Phòng khách',
+        isRestrictedZone: false,
+        status: CameraStatus.offline,
+      ),
+    ];
+  }
 }
 
 class FakeMultipleOfflineCameraRepository extends MockCameraRepository {

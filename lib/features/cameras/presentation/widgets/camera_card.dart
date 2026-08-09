@@ -101,7 +101,10 @@ class CameraCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 2),
-              Row(
+              Wrap(
+                spacing: 0,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     isOnline ? 'Hoạt động' : 'Mất kết nối',
@@ -113,7 +116,7 @@ class CameraCard extends StatelessWidget {
                   ),
                   if (camera.lastSnapshotAt != null) ...[
                     Text(
-                      ' • ${timeFormat.format(camera.lastSnapshotAt!)}',
+                      ' • ${timeFormat.format(camera.lastSnapshotAt!.toLocal())}',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
