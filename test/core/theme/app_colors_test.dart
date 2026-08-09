@@ -81,5 +81,9 @@ void main() {
       _contrast(Colors.white, AppColors.redAccent),
       greaterThanOrEqualTo(4.5),
     );
+    expect(
+      _contrast(Colors.white, AppColors.greenAccent),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 }

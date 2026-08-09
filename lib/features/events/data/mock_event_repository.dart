@@ -5,7 +5,7 @@ import 'package:fall_detection_app/features/events/domain/fall_event.dart';
 import 'package:fall_detection_app/features/events/domain/fall_event_action.dart';
 
 class MockEventRepository implements EventRepository {
-  MockEventRepository() {
+  MockEventRepository({Map<String, List<FallEventAction>>? seededActions}) {
     _events = [
       FallEvent(
         eventId: 'evt_001',
@@ -89,7 +89,7 @@ class MockEventRepository implements EventRepository {
       ),
     ];
 
-    _actions['evt_003'] = [
+    _seedActions('evt_003', [
       FallEventAction(
         actionId: _nextActionId(),
         eventId: 'evt_003',
@@ -105,9 +105,9 @@ class MockEventRepository implements EventRepository {
         timestamp: DateTime(2026, 8, 2, 9, 1),
         contactTarget: 'user_minh',
       ),
-    ];
+    ]);
 
-    _actions['evt_004'] = [
+    _seedActions('evt_004', [
       FallEventAction(
         actionId: _nextActionId(),
         eventId: 'evt_004',
@@ -115,9 +115,9 @@ class MockEventRepository implements EventRepository {
         actorId: 'user_current',
         timestamp: DateTime(2026, 8, 1, 18, 22),
       ),
-    ];
+    ]);
 
-    _actions['evt_005'] = [
+    _seedActions('evt_005', [
       FallEventAction(
         actionId: _nextActionId(),
         eventId: 'evt_005',
@@ -125,11 +125,18 @@ class MockEventRepository implements EventRepository {
         actorId: 'user_current',
         timestamp: DateTime(2026, 8, 1, 10, 7),
       ),
-    ];
+    ]);
+
+    if (seededActions != null) {
+      for (final entry in seededActions.entries) {
+        _seedActions(entry.key, entry.value);
+      }
+    }
   }
 
   late final List<FallEvent> _events;
   final Map<String, List<FallEventAction>> _actions = {};
+  final Map<FallEventAction, int> _actionSequences = {};
   final Map<String, FallEventStatus> _directSafePreviousStatus = {};
 
   final StreamController<List<FallEvent>> _eventsController =
@@ -138,11 +145,34 @@ class MockEventRepository implements EventRepository {
   _actionControllers = {};
 
   int _actionCounter = 1;
+  int _actionSequenceCounter = 0;
 
   String _nextActionId() {
     final id = 'action_${_actionCounter.toString().padLeft(3, '0')}';
     _actionCounter++;
     return id;
+  }
+
+  void _seedActions(String eventId, Iterable<FallEventAction> actions) {
+    final previous = _actions[eventId];
+    if (previous != null) {
+      for (final action in previous) {
+        _actionSequences.remove(action);
+      }
+    }
+
+    final seeded = <FallEventAction>[];
+    for (final action in actions) {
+      if (action.eventId != eventId) {
+        throw ArgumentError(
+          'Seeded action ${action.actionId} belongs to ${action.eventId}, '
+          'not $eventId.',
+        );
+      }
+      seeded.add(action);
+      _actionSequences[action] = _actionSequenceCounter++;
+    }
+    _actions[eventId] = seeded;
   }
 
   FallEvent _requireEvent(String eventId) {
@@ -152,20 +182,128 @@ class MockEventRepository implements EventRepository {
     throw StateError('Event not found: $eventId');
   }
 
-  void _replaceEvent(FallEvent updated) {
+  void _replaceEvent(FallEvent updated, {bool emit = true}) {
     final index = _events.indexWhere((e) => e.eventId == updated.eventId);
     if (index != -1) {
       _events[index] = updated;
-      _eventsController.add(List.unmodifiable(_events));
+      if (emit) {
+        _emitEvents();
+      }
     }
   }
 
-  void _appendAction(FallEventAction action) {
+  void _emitEvents() {
+    _eventsController.add(List.unmodifiable(_events));
+  }
+
+  List<FallEventAction> _orderedActionSnapshot(String eventId) {
+    final ordered = List<FallEventAction>.of(
+      _actions[eventId] ?? const <FallEventAction>[],
+    );
+    ordered.sort((a, b) {
+      final byTimestamp = a.timestamp.compareTo(b.timestamp);
+      if (byTimestamp != 0) return byTimestamp;
+      return _actionSequences[a]!.compareTo(_actionSequences[b]!);
+    });
+    return List.unmodifiable(ordered);
+  }
+
+  void _emitActions(String eventId) {
+    _actionControllers[eventId]?.add(_orderedActionSnapshot(eventId));
+  }
+
+  Stream<T> _watchSnapshotAndUpdates<T>(
+    T Function() initialSnapshot,
+    Stream<T> updates,
+  ) {
+    return Stream<T>.multi((controller) {
+      // Subscribe first so a mutation triggered by the initial callback
+      // cannot fall into a gap between the snapshot and live updates.
+      final updatesSubscription = updates.listen(
+        controller.add,
+        onError: controller.addError,
+        onDone: controller.close,
+      );
+      controller
+        ..onPause = updatesSubscription.pause
+        ..onResume = updatesSubscription.resume
+        ..onCancel = () {
+          updatesSubscription.cancel();
+        }
+        ..add(initialSnapshot());
+    });
+  }
+
+  void _appendAction(FallEventAction action, {bool emit = true}) {
     final list = _actions.putIfAbsent(action.eventId, () => []);
     list.add(action);
-    if (_actionControllers.containsKey(action.eventId)) {
-      _actionControllers[action.eventId]!.add(List.unmodifiable(list));
+    _actionSequences[action] = _actionSequenceCounter++;
+    if (emit) {
+      _emitActions(action.eventId);
     }
+  }
+
+  void _appendActions(
+    Iterable<FallEventAction> actions, {
+    required String eventId,
+    bool emit = true,
+  }) {
+    for (final action in actions) {
+      _appendAction(action, emit: false);
+    }
+    if (emit) {
+      _emitActions(eventId);
+    }
+  }
+
+  FallEvent _requireNeedsHelp(String eventId) {
+    final event = _requireEvent(eventId);
+    if (event.status != FallEventStatus.needsHelp) {
+      throw StateError(
+        'Contact actions require needsHelp, but $eventId is ${event.status}.',
+      );
+    }
+    return event;
+  }
+
+  int _activeSelectionIndex(
+    List<FallEventAction> chronologicalActions,
+    String target,
+  ) {
+    for (var index = chronologicalActions.length - 1; index >= 0; index--) {
+      final action = chronologicalActions[index];
+      if (action.contactTarget != target) continue;
+      if (action.type == FallEventActionType.contactOutcomeRecorded) {
+        return -1;
+      }
+      if (action.type == FallEventActionType.contactSelected) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  void _requireNoActiveSelection(String eventId, String target) {
+    final actions = _orderedActionSnapshot(eventId);
+    if (_activeSelectionIndex(actions, target) != -1) {
+      throw StateError(
+        'Contact $target already has an active attempt for event $eventId.',
+      );
+    }
+  }
+
+  ({List<FallEventAction> actions, int index}) _requireActiveSelection(
+    String eventId,
+    String target,
+  ) {
+    final actions = _orderedActionSnapshot(eventId);
+    final index = _activeSelectionIndex(actions, target);
+    if (index == -1) {
+      throw StateError(
+        'Contact $target has no active selection for event $eventId.',
+      );
+    }
+    return (actions: actions, index: index);
   }
 
   StreamController<List<FallEventAction>> _getOrCreateActionController(
@@ -178,16 +316,19 @@ class MockEventRepository implements EventRepository {
   }
 
   @override
-  Stream<List<FallEvent>> watchEvents() async* {
-    yield List.unmodifiable(_events);
-    yield* _eventsController.stream;
+  Stream<List<FallEvent>> watchEvents() {
+    return _watchSnapshotAndUpdates(
+      () => List.unmodifiable(_events),
+      _eventsController.stream,
+    );
   }
 
   @override
-  Stream<List<FallEventAction>> watchActions(String eventId) async* {
-    final list = _actions[eventId] ?? const [];
-    yield List.unmodifiable(list);
-    yield* _getOrCreateActionController(eventId).stream;
+  Stream<List<FallEventAction>> watchActions(String eventId) {
+    return _watchSnapshotAndUpdates(
+      () => _orderedActionSnapshot(eventId),
+      _getOrCreateActionController(eventId).stream,
+    );
   }
 
   @override
@@ -239,33 +380,41 @@ class MockEventRepository implements EventRepository {
         'Cannot transition to needsHelp from status ${event.status}',
       );
     }
+    if (!isFirstNeedsHelp) {
+      _requireNoActiveSelection(eventId, target);
+    }
 
     final updated = isFirstNeedsHelp
         ? event.copyWith(status: FallEventStatus.needsHelp)
         : event;
-    if (isFirstNeedsHelp) {
-      _replaceEvent(updated);
-      _appendAction(
+    final timestamp = DateTime.now();
+    final actions = <FallEventAction>[
+      if (isFirstNeedsHelp)
         FallEventAction(
           actionId: _nextActionId(),
           eventId: eventId,
           type: FallEventActionType.markedNeedsHelp,
           actorId: actorId,
-          timestamp: DateTime.now(),
+          timestamp: timestamp,
         ),
-      );
-    }
-
-    _appendAction(
       FallEventAction(
         actionId: _nextActionId(),
         eventId: eventId,
         type: FallEventActionType.contactSelected,
         actorId: actorId,
-        timestamp: DateTime.now(),
+        timestamp: timestamp,
         contactTarget: target,
       ),
-    );
+    ];
+
+    if (isFirstNeedsHelp) {
+      _replaceEvent(updated, emit: false);
+      _appendActions(actions, eventId: eventId, emit: false);
+      _emitActions(eventId);
+      _emitEvents();
+    } else {
+      _appendActions(actions, eventId: eventId);
+    }
 
     return updated;
   }
@@ -276,7 +425,8 @@ class MockEventRepository implements EventRepository {
     String actorId,
     String target,
   ) async {
-    _requireEvent(eventId);
+    _requireNeedsHelp(eventId);
+    _requireNoActiveSelection(eventId, target);
     _appendAction(
       FallEventAction(
         actionId: _nextActionId(),
@@ -295,7 +445,20 @@ class MockEventRepository implements EventRepository {
     String actorId,
     String target,
   ) async {
-    _requireEvent(eventId);
+    _requireNeedsHelp(eventId);
+    final activeSelection = _requireActiveSelection(eventId, target);
+    final alreadyOpened = activeSelection.actions
+        .skip(activeSelection.index + 1)
+        .any(
+          (action) =>
+              action.type == FallEventActionType.dialerOpened &&
+              action.contactTarget == target,
+        );
+    if (alreadyOpened) {
+      throw StateError(
+        'Dialer was already opened for contact $target on event $eventId.',
+      );
+    }
     _appendAction(
       FallEventAction(
         actionId: _nextActionId(),
@@ -315,7 +478,8 @@ class MockEventRepository implements EventRepository {
     String target,
     ContactOutcome outcome,
   ) async {
-    _requireEvent(eventId);
+    _requireNeedsHelp(eventId);
+    _requireActiveSelection(eventId, target);
     _appendAction(
       FallEventAction(
         actionId: _nextActionId(),

@@ -20,6 +20,7 @@ abstract final class AppColors {
 
   static const greenSurface = Color(0xFFDCFCE7);
   static const greenInk = Color(0xFF166534);
+  // WCAG 2.1 AA: white text on greenAccent measures 5.02:1 (minimum 4.5:1).
   static const greenAccent = Color(0xFF15803D);
 
   static const graySurface = Color(0xFFE2E8F0);
