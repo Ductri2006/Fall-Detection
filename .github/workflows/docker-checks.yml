@@ -1,0 +1,28 @@
+name: Docker checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Flutter check image
+        run: docker compose build flutter-check
+      - name: Analyze, test, and build APK
+        run: docker compose run --rm flutter-check
+
+  ai-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build AI CPU image
+        run: docker compose build ai-cpu
+      - name: Run AI CPU smoke tests
+        run: docker compose run --rm ai-cpu
