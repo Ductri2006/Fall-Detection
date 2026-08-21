@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build Flutter check image
         run: docker compose build flutter-check
-      - name: Analyze, test, and build APK
+      - name: Analyze, test, and build Android APK
         run: docker compose run --rm flutter-check
 
   ai-cpu:

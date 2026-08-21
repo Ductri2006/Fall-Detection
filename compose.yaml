@@ -15,8 +15,12 @@ services:
     build:
       context: .
       dockerfile: docker/flutter/Dockerfile
+    entrypoint: [bash, /source/docker/flutter/check.sh]
+    environment:
+      TZ: Asia/Ho_Chi_Minh
     volumes:
-      - .:/workspace
+      - .:/source:ro
+      - ./build:/artifacts
       - flutter-pub-cache:/opt/flutter-pub-cache
       - flutter-gradle-cache:/opt/gradle-cache
 
