@@ -23,6 +23,8 @@ services:
       - ./build:/artifacts
       - flutter-pub-cache:/opt/flutter-pub-cache
       - flutter-gradle-cache:/opt/gradle-cache
+      - flutter-android-ndk:/opt/android-sdk-linux/ndk
+      - flutter-android-cmake:/opt/android-sdk-linux/cmake
 
   ai-cpu:
     <<: *ai-common
@@ -45,6 +47,8 @@ services:
     gpus: all
 
 volumes:
+  flutter-android-ndk:
+  flutter-android-cmake:
   flutter-pub-cache:
   flutter-gradle-cache:
   huggingface-cache:
