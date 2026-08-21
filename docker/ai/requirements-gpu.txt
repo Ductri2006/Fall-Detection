@@ -1,0 +1,16 @@
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+torch==2.7.1+cu126
+torchvision==0.22.1+cu126
+ultralytics==8.3.200
+mediapipe==0.10.21
+datasets==5.0.1
+huggingface_hub==1.27.0
+supervision==0.30.0
+numpy==1.26.4
+opencv-python==4.11.0.86
+opencv-contrib-python==4.11.0.86
+pandas==3.0.5
+jupyterlab==4.6.2
+ipykernel==7.3.0
+pytest==9.1.1
