@@ -1,0 +1,46 @@
+name: fall-detection
+
+x-ai-common: &ai-common
+  working_dir: /workspace
+  volumes:
+    - .:/workspace
+    - huggingface-cache:/opt/huggingface-cache
+  command:
+    - sh
+    - -lc
+    - python docker/ai/check.py && python -m pytest ai_pipeline/tests -q
+
+services:
+  flutter-check:
+    build:
+      context: .
+      dockerfile: docker/flutter/Dockerfile
+    volumes:
+      - .:/workspace
+      - flutter-pub-cache:/opt/flutter-pub-cache
+      - flutter-gradle-cache:/opt/gradle-cache
+
+  ai-cpu:
+    <<: *ai-common
+    build:
+      context: .
+      dockerfile: docker/ai/Dockerfile
+      target: cpu
+    environment:
+      EXPECT_CUDA: "0"
+
+  ai-gpu:
+    <<: *ai-common
+    profiles: [gpu]
+    build:
+      context: .
+      dockerfile: docker/ai/Dockerfile
+      target: gpu
+    environment:
+      EXPECT_CUDA: "1"
+    gpus: all
+
+volumes:
+  flutter-pub-cache:
+  flutter-gradle-cache:
+  huggingface-cache:

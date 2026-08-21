@@ -98,8 +98,8 @@ Flutter chi la moi truong kiem tra va build co the lap lai.
 ## Quan ly dependency va cache
 
 - Flutter, Dart, Python, PyTorch, torchvision va CUDA duoc pin phien ban.
-- Named volumes luu Pub cache, Gradle cache va pip cache de tang toc cac lan chay
-  sau ma khong dua cache vao Git.
+- Named volumes luu Pub cache, Gradle cache va Hugging Face cache. Pip download
+  cache dung Docker BuildKit cache mount trong qua trinh build image.
 - Source code duoc bind mount de thay doi local co hieu luc ngay trong container.
 - Dataset, model weights, notebook checkpoints, build output va experiment output
   tiep tuc bi `.gitignore` va `.dockerignore` loai bo.
