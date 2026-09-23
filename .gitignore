@@ -9,3 +9,28 @@ coverage/
 *.iml
 .idea/
 .vscode/
+
+# Python and notebook artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+ai_pipeline/runs/
+ai_pipeline/outputs/
+
+# Keep download/documentation entry points, ignore generated data and weights.
+ai_pipeline/data/*
+!ai_pipeline/data/download_omnifall.py
+ai_pipeline/models/*
+!ai_pipeline/models/README.md
+
+# Backend secrets and runtime artifacts
+backend/.env
+backend/**/*.db
+backend/storage/
+
+# Local environment secrets
+.env
+ai_pipeline/.env
