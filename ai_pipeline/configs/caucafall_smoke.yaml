@@ -1,0 +1,9 @@
+# Stage 5.3 only: a bounded pipeline check, NOT the full training protocol.
+seed: 42
+epochs: 3
+imgsz: 640
+batch: 2
+workers: 0
+train_per_subject_class: 20
+val_per_class: 40
+lr0: 0.001

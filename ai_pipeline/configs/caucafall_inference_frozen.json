@@ -1,0 +1,31 @@
+{
+  "schema": "fall_detection_inference_v1",
+  "inference": {
+    "checkpoint_sha256": "fe619387005fbb232bcd5e462e6e2b9e4ad839d15ff882a60d4c54738065c140",
+    "confidence": 0.65,
+    "imgsz": 640,
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "rect": true,
+    "half": true,
+    "agnostic_nms": false,
+    "seed": 42,
+    "preprocessing": "validation_aligned"
+  },
+  "provenance": {
+    "stage": "5.6",
+    "plan_sha256": "1578dcda4ea7797919f09d6b98367e1855de9bc17780aed5e153694ffb94fb06",
+    "variant": "predict_validation_aligned",
+    "ultralytics": "8.3.200",
+    "torch": "2.7.1",
+    "nms_backend": "torchvision.ops.nms",
+    "input": "Original BGR uint8 frame; ceil linear resize + validation stride padding, once",
+    "validation_subjects": [
+      8
+    ],
+    "test_used": false,
+    "temporal_policy": null,
+    "followup_plan_sha256": "d522666b587d23382cbed2c46a5534b081b33070c9fe81b16b8c482d68f27829",
+    "coordinate_mapping": "Exact independent x/y resize factors; clipping to original frame"
+  }
+}

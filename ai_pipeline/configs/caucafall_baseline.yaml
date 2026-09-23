@@ -1,0 +1,18 @@
+# Stage 5.4: a fixed first baseline, not a hyperparameter search.
+# Test is excluded. Start from official COCO weights, not the smoke checkpoint.
+seed: 42
+epochs: 30
+imgsz: 640
+batch: 8
+nbs: 16
+workers: 0
+lr0: 0.001
+lrf: 0.01
+patience: 8
+warmup_epochs: 3
+hsv_h: 0.01
+hsv_s: 0.2
+hsv_v: 0.3
+translate: 0.05
+scale: 0.1
+fliplr: 0.5
