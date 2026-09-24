@@ -1,0 +1,18 @@
+{
+  "schema": "pose_runtime_v2",
+  "model_file": "models/pose_landmarker_full.task",
+  "model_sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+  "mediapipe_version": "0.10.21",
+  "num_poses": 1,
+  "min_pose_detection_confidence": 0.5,
+  "min_pose_presence_confidence": 0.5,
+  "min_tracking_confidence": 0.5,
+  "landmark_visibility": 0.5,
+  "landmark_presence": 0.5,
+  "gap_reset_ms": 500,
+  "sample_hz": 15,
+  "input_long_side": 640,
+  "color_space": "RGB",
+  "sampling": "causal_previous_decoded_frame",
+  "purpose": "Shared SAFER training and future inference pose runtime. No fall decisions or tuned alert thresholds."
+}
