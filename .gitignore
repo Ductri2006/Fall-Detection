@@ -34,3 +34,12 @@ backend/storage/
 # Local environment secrets
 .env
 ai_pipeline/.env
+
+# Local video demo inputs, model assets, bundled dependencies and outputs
+apps/streamlit_v5/models/*
+!apps/streamlit_v5/models/README.md
+apps/streamlit_v5/packages/
+apps/streamlit_v5/runtime/
+apps/streamlit_v5/samples/
+apps/streamlit_v5/temporal_p2/model_data/
+apps/streamlit_v5/temporal_p2/outputs/

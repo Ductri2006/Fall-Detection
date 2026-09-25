@@ -1,17 +1,13 @@
-# fall_detection_app
+# Fall Detection
 
-A new Flutter project.
+Research code for detecting simulated falls in video. The repository contains a Flutter client, data preparation tools, a frame detector baseline, and a local Streamlit demo for the V5 pose sequence model.
 
-## Getting Started
+## Start here
 
-This project is a starting point for a Flutter application.
+- [Flutter client](lib/) — mobile user interface.
+- [Data preparation](ai_pipeline/src/dataset/README.md) — dataset intake and split checks.
+- [Frame detector](ai_pipeline/src/detection/) — frozen CAUCAFall YOLO baseline and evaluation.
+- [V5 video demo](apps/streamlit_v5/README.md) — upload a video, inspect per-person pose tracks and alerts, and download the annotated result. Model files must be supplied locally.
+- [Research status](docs/research/V5_STATUS_20260924.md) — evaluation results, known limits, and the V5.1 intake gate.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+V5 remains a research model. Its measured false-alert rate on the SAFER development background is 18.43 per camera-hour, above the development gate. Do not use it as a safety alarm. Raw participant video, private datasets, and model checkpoints are kept outside this repository.

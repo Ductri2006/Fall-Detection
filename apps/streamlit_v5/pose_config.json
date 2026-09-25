@@ -1,0 +1,15 @@
+{
+  "schema": "pose_pilot_v1",
+  "model_file": "models/pose_landmarker_full.task",
+  "model_url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  "model_sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+  "mediapipe_version": "0.10.21",
+  "num_poses": 1,
+  "min_pose_detection_confidence": 0.5,
+  "min_pose_presence_confidence": 0.5,
+  "min_tracking_confidence": 0.5,
+  "landmark_visibility": 0.5,
+  "landmark_presence": 0.5,
+  "gap_reset_ms": 500,
+  "purpose": "Development-only single-person pose inspection. Defaults fixed before pilot inference; no fall decisions or threshold optimization."
+}

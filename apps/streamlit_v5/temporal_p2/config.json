@@ -1,0 +1,17 @@
+{
+  "schema": "temporal_preparation_v1",
+  "sample_hz": 15,
+  "window_ms": 2000,
+  "stride_ms": 500,
+  "max_sample_age_ms": 100,
+  "gap_reset_ms": 500,
+  "landmark_visibility": 0.5,
+  "landmark_presence": 0.5,
+  "min_torso_pixels": 5,
+  "min_key_coverage_for_candidate": 0.75,
+  "max_missing_run_ms_for_candidate": 500,
+  "review_joint_speed_diagonals_per_second": 3,
+  "review_torso_scale_ratio": 2,
+  "sampling": "causal_last_observation_no_interpolation",
+  "purpose": "Development preparation defaults; not optimized fall thresholds; quality flags are not fall predictions."
+}
